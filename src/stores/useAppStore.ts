@@ -1,7 +1,11 @@
-import { xpToLevel } from '../constants/gamification'
+import { xpToLevel } from '../utils/gamification'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { UserSession, ModuleType, SpriteState, ExecutionCommand } from '../types'
+import type { UserSession } from '../models/entities/userSession'
+import type { SpriteState } from '../models/entities/spriteState'
+import type { ExecutionCommand } from '../models/entities/executionCommand'
+
+type ModuleType = string | null
 
 interface AppState {
     // ===== User Session =====
