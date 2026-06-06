@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState, useCallback, forwardRef, useImperativeHandle } from 'react'
 import { Stage, Layer, Rect, Group, Text, Line, Circle } from 'react-konva'
-import type { ExecutionCommand } from '../../models/game/executionCommand'
+import type { ExecutionCommand } from '../../types/game/executionCommand'
 import { useAppStore } from '../../stores/useAppStore'
 
 

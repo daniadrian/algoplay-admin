@@ -1,7 +1,7 @@
 import { supabase } from '../../libs/supabaseClient'
-import type { QuestionType, QuestionChapter } from '../types/questionTypes'
+import type { QuestionType, QuestionChapter } from '../../types/questionTypes'
 import type { Question } from '../entities/question'
-import type { QuestionInput } from '../inputs/questionInput'
+import type { QuestionInput } from '../../types/inputs/questionInput'
 
 export type { QuestionType, QuestionChapter, Question, QuestionInput }
 

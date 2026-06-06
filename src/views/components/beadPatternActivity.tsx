@@ -11,8 +11,8 @@ import {
     useSensors,
 } from '@dnd-kit/core'
 import { useAppStore } from '../../stores/useAppStore'
-import type { BeadColor } from '../../models/game/beadItem'
-import type { PatternLevel } from '../../models/game/patternLevel'
+import type { BeadColor } from '../../types/game/beadItem'
+import type { PatternLevel } from '../../types/game/patternLevel'
 
 interface BeadProps {
     color: BeadColor

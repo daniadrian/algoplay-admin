@@ -6,7 +6,7 @@ import { useAppStore } from '../../stores/useAppStore'
 import { sendToNative, isWebView } from '../../libs/bridge'
 import { ACTIVITY_XP_BAB7 } from '../../utils/gamification'
 import { setAuthTokenFromNative } from '../../libs/supabaseClient'
-import type { ExecutionCommand } from '../../models/game/executionCommand'
+import type { ExecutionCommand } from '../../types/game/executionCommand'
 
 interface Chapter7ScreenProps {
     isEmbedded?: boolean

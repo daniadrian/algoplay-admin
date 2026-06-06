@@ -1,4 +1,4 @@
-import type { QuestionType, QuestionChapter, QuestionOption } from '../types/questionTypes'
+import type { QuestionType, QuestionChapter, QuestionOption } from '../../types/questionTypes'
 
 export interface Question {
     id: string
