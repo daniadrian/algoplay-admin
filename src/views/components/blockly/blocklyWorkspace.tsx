@@ -3,7 +3,7 @@ import * as Blockly from 'blockly'
 import { javascriptGenerator } from 'blockly/javascript'
 import { toolboxConfig, registerCustomBlocks } from './blocks/customBlocks'
 import { isWebView } from '../../../libs/bridge'
-import type { ExecutionCommand } from '../../../models/entities/executionCommand'
+import type { ExecutionCommand } from '../../../models/game/executionCommand'
 
 
 registerCustomBlocks()

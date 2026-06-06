@@ -10,7 +10,7 @@ import { setAuthTokenFromNative } from '../../libs/supabaseClient'
 import { supabase } from '../../libs/supabaseClient'
 import { logActivity } from '../../models/repositories/activityRepository'
 import { upsertUserProgress } from '../../models/repositories/progressRepository'
-import type { ExecutionCommand } from '../../models/entities/executionCommand'
+import type { ExecutionCommand } from '../../models/game/executionCommand'
 
 interface ActivityConfig {
     title: string

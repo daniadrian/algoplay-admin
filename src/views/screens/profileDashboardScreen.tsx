@@ -6,7 +6,7 @@ import { getUserProgress } from '../../models/repositories/progressRepository'
 import { getQuestionnaires } from '../../models/repositories/questionnaireRepository'
 import { fetchMyTestResults, type TestResult } from '../../models/repositories/testRepository'
 import type { UserProgress } from '../../models/entities/userProgress'
-import type { QuestionnaireResponse } from '../../models/entities/questionnaireResponse'
+import type { Questionnaire } from '../../models/entities/questionnaire'
 
 const ARCS_LABELS: Record<string, string[]> = {
   attention: ['item_1', 'item_2', 'item_3'],
@@ -15,7 +15,7 @@ const ARCS_LABELS: Record<string, string[]> = {
   satisfaction: ['item_10', 'item_11', 'item_12'],
 }
 
-function getArcsAverage(q: QuestionnaireResponse, dimension: string): number {
+function getArcsAverage(q: Questionnaire, dimension: string): number {
   const keys = ARCS_LABELS[dimension] ?? []
   const values = keys.map(k => (q as unknown as Record<string, number>)[k] ?? 0)
   return values.reduce((a, b) => a + b, 0) / values.length
@@ -25,7 +25,7 @@ export default function ProfileDashboardScreen() {
   const { userSession } = useAppStore()
   const [testResults, setTestResults] = useState<TestResult[]>([])
   const [progress, setProgress] = useState<UserProgress[]>([])
-  const [questionnaires, setQuestionnaires] = useState<QuestionnaireResponse[]>([])
+  const [questionnaires, setQuestionnaires] = useState<Questionnaire[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {

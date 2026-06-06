@@ -1,4 +1,4 @@
-export interface QuestionnaireResponse {
+export interface Questionnaire {
     id?: string
     user_id: string
     chapter: 'chapter2' | 'chapter7'

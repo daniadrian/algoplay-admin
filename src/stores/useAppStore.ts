@@ -1,9 +1,9 @@
 import { xpToLevel } from '../utils/gamification'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { UserSession } from '../models/entities/userSession'
-import type { SpriteState } from '../models/entities/spriteState'
-import type { ExecutionCommand } from '../models/entities/executionCommand'
+import type { UserSession } from '../models/auth/userSession'
+import type { SpriteState } from '../models/game/spriteState'
+import type { ExecutionCommand } from '../models/game/executionCommand'
 
 type ModuleType = string | null
 

@@ -1,19 +1,19 @@
 import { supabase } from '../../libs/supabaseClient'
-import type { AdminProfile } from '../entities/adminProfile'
-import type { AdminGamificationStats } from '../entities/adminGamificationStats'
-import type { AdminActivityLog } from '../entities/adminActivityLog'
-import type { StudentRow } from '../entities/studentRow'
-import type { GroupComparison } from '../entities/groupComparison'
-import type { ActivityProgress } from '../entities/activityProgress'
-import type { StudentTestResult } from '../entities/studentTestResult'
-import type { StudentProgress } from '../entities/studentProgress'
-import type { StudentQuestionnaire } from '../entities/studentQuestionnaire'
-import type { StudentDetail } from '../entities/studentDetail'
-import type { AdminTestResult } from '../entities/adminTestResult'
-import type { AdminQuestionnaire } from '../entities/adminQuestionnaire'
+import type { AdminProfile } from '../admin/adminProfile'
+import type { GamificationStats } from '../entities/gamificationStats'
+import type { AdminActivityLog } from '../admin/adminActivityLog'
+import type { StudentRow } from '../admin/studentRow'
+import type { GroupComparison } from '../admin/groupComparison'
+import type { ActivityProgress } from '../admin/activityProgress'
+import type { StudentTestResult } from '../admin/studentTestResult'
+import type { StudentProgress } from '../admin/studentProgress'
+import type { StudentQuestionnaire } from '../admin/studentQuestionnaire'
+import type { StudentDetail } from '../admin/studentDetail'
+import type { AdminTestResult } from '../admin/adminTestResult'
+import type { AdminQuestionnaire } from '../admin/adminQuestionnaire'
 
 export type {
-    AdminProfile, AdminGamificationStats, AdminActivityLog,
+    AdminProfile, GamificationStats, AdminActivityLog,
     StudentRow, GroupComparison, ActivityProgress,
     StudentTestResult, StudentProgress, StudentQuestionnaire,
     StudentDetail, AdminTestResult, AdminQuestionnaire,
@@ -83,7 +83,7 @@ export async function fetchAllProfiles(): Promise<AdminProfile[]> {
     return data ?? []
 }
 
-export async function fetchAllGamificationStats(): Promise<AdminGamificationStats[]> {
+export async function fetchAllGamificationStats(): Promise<GamificationStats[]> {
     const { data, error } = await supabase
         .from('gamification_stats')
         .select('*')
@@ -190,7 +190,7 @@ function buildActivityProgress(
 
 function buildGroupComparison(
     profiles: AdminProfile[],
-    stats: AdminGamificationStats[],
+    stats: GamificationStats[],
     logs: AdminActivityLog[],
 ): GroupComparison[] {
     const groups: ('A' | 'B')[] = ['A', 'B']
@@ -204,7 +204,7 @@ function buildGroupComparison(
         const groupLogs = logs.filter(l => groupIds.has(l.user_id))
         const groupStats = groupProfiles
             .map(p => statsMap.get(p.id))
-            .filter(Boolean) as AdminGamificationStats[]
+            .filter(Boolean) as GamificationStats[]
 
         const totalXp = groupStats.reduce((s, g) => s + g.total_xp, 0)
         const totalTime = groupLogs.reduce((s, l) => s + l.time_spent_seconds, 0)

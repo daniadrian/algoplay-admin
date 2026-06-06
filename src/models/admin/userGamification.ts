@@ -1,0 +1,6 @@
+export interface UserGamification {
+    userId: string
+    totalXp: number
+    level: number
+    badgesEarned: string[]
+}
