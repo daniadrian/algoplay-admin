@@ -3,7 +3,6 @@ import type { QuestionType, QuestionChapter } from '../../types/questionTypes'
 import type { TestResult } from '../entities/testResult'
 import type { SaveTestInput } from '../../types/inputs/testInput'
 
-export type { TestResult, SaveTestInput }
 
 export async function saveTestResult(input: SaveTestInput): Promise<TestResult | null> {
     const row: Record<string, unknown> = {

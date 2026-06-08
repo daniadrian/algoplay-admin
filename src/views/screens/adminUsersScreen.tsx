@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchAdminDashboardData } from '../../models/repositories/adminRepository'
-import type { StudentRow } from '../../models/repositories/adminRepository'
+import type { StudentRow } from '../../types/admin/studentRow'
 import { arrayToCsv, downloadCsv } from '../../utils/exportUtils'
 
 export default function AdminUsersScreen() {

@@ -3,7 +3,6 @@ import type { QuestionType, QuestionChapter } from '../../types/questionTypes'
 import type { Question } from '../entities/question'
 import type { QuestionInput } from '../../types/inputs/questionInput'
 
-export type { QuestionType, QuestionChapter, Question, QuestionInput }
 
 export async function fetchQuestions(filters?: {
     type?: QuestionType
@@ -78,32 +77,3 @@ export async function reorderQuestions(
     return results.every(r => !r.error)
 }
 
-export function emptyQuestionInput(
-    type: QuestionType = 'pretest',
-    chapter: QuestionChapter = 'chapter2',
-    orderIndex = 0,
-): QuestionInput {
-    return {
-        question_text: '',
-        options: [
-            { label: 'A', text: '' },
-            { label: 'B', text: '' },
-            { label: 'C', text: '' },
-            { label: 'D', text: '' },
-        ],
-        correct_answer: 'A',
-        type,
-        chapter,
-        order_index: orderIndex,
-    }
-}
-
-export const CHAPTER_LABELS: Record<QuestionChapter, string> = {
-    chapter2: 'Bab 2: Pola & Pattern',
-    chapter7: 'Bab 7: Scratch Visual',
-}
-
-export const TYPE_LABELS: Record<QuestionType, string> = {
-    pretest: 'Pre-test',
-    posttest: 'Post-test',
-}

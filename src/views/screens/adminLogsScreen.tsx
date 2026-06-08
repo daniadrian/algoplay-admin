@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import {
   fetchAllActivityLogs,
   fetchAllProfiles,
-  ADMIN_EMAIL,
 } from '../../models/repositories/adminRepository'
-import type { AdminActivityLog, AdminProfile } from '../../models/repositories/adminRepository'
+import type { AdminActivityLog } from '../../types/admin/adminActivityLog'
+import type { AdminProfile } from '../../types/admin/adminProfile'
+
+const ADMIN_EMAIL = 'admin@gmail.com'
 import { arrayToCsv, downloadCsv, formatSeconds } from '../../utils/exportUtils'
 
 export default function AdminLogsScreen() {

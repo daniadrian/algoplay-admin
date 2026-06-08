@@ -2,8 +2,19 @@ import { useEffect, useState, useRef } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../../libs/supabaseClient'
 import { upsertUserProgress } from '../../models/repositories/progressRepository'
-import { fetchQuestions, CHAPTER_LABELS, TYPE_LABELS } from '../../models/repositories/questionRepository'
-import type { Question, QuestionType, QuestionChapter } from '../../models/repositories/questionRepository'
+import { fetchQuestions } from '../../models/repositories/questionRepository'
+import type { Question } from '../../models/entities/question'
+import type { QuestionType, QuestionChapter } from '../../types/questionTypes'
+
+const CHAPTER_LABELS: Record<QuestionChapter, string> = {
+  chapter2: 'Bab 2: Pola & Pattern',
+  chapter7: 'Bab 7: Scratch Visual',
+}
+
+const TYPE_LABELS: Record<QuestionType, string> = {
+  pretest: 'Pre-test',
+  posttest: 'Post-test',
+}
 import { saveTestResult } from '../../models/repositories/testRepository'
 
 type TestState = 'loading' | 'empty' | 'quiz' | 'submitting' | 'result'

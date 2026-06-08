@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuthController } from '../../controllers/useAuthController'
-import { ADMIN_EMAIL } from '../../models/repositories/adminRepository'
+const ADMIN_EMAIL = 'admin@gmail.com'
 
 export default function AdminGuard({ children }: { children: React.ReactNode }) {
   const { session, isLoading } = useAuthController()

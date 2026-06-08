@@ -12,14 +12,7 @@ import type { StudentDetail } from '../../types/admin/studentDetail'
 import type { AdminTestResult } from '../../types/admin/adminTestResult'
 import type { AdminQuestionnaire } from '../../types/admin/adminQuestionnaire'
 
-export type {
-    AdminProfile, GamificationStats, AdminActivityLog,
-    StudentRow, GroupComparison, ActivityProgress,
-    StudentTestResult, StudentProgress, StudentQuestionnaire,
-    StudentDetail, AdminTestResult, AdminQuestionnaire,
-}
-
-export const ADMIN_EMAIL = 'admin@gmail.com'
+const ADMIN_EMAIL = 'admin@gmail.com'
 
 export async function isAdmin(): Promise<boolean> {
     const { data } = await supabase.auth.getUser()

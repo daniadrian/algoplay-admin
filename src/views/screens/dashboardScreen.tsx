@@ -5,8 +5,9 @@ import { supabase } from '../../libs/supabaseClient'
 import { signOut } from '../../models/repositories/userRepository'
 import { getCompletedActivities } from '../../models/repositories/activityRepository'
 import { getUserProgress } from '../../models/repositories/progressRepository'
-import { fetchMyTestResults, type TestResult } from '../../models/repositories/testRepository'
-import type { QuestionChapter } from '../../models/repositories/questionRepository'
+import { fetchMyTestResults } from '../../models/repositories/testRepository'
+import type { TestResult } from '../../models/entities/testResult'
+import type { QuestionChapter } from '../../types/questionTypes'
 import type { UserProgress } from '../../models/entities/userProgress'
 
 export default function DashboardScreen() {

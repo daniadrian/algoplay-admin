@@ -4,11 +4,40 @@ import {
   createQuestion,
   updateQuestion,
   deleteQuestion,
-  emptyQuestionInput,
-  CHAPTER_LABELS,
-  TYPE_LABELS,
 } from '../../models/repositories/questionRepository'
-import type { Question, QuestionInput, QuestionType, QuestionChapter } from '../../models/repositories/questionRepository'
+import type { Question } from '../../models/entities/question'
+import type { QuestionInput } from '../../types/inputs/questionInput'
+import type { QuestionType, QuestionChapter } from '../../types/questionTypes'
+
+const CHAPTER_LABELS: Record<QuestionChapter, string> = {
+  chapter2: 'Bab 2: Pola & Pattern',
+  chapter7: 'Bab 7: Scratch Visual',
+}
+
+const TYPE_LABELS: Record<QuestionType, string> = {
+  pretest: 'Pre-test',
+  posttest: 'Post-test',
+}
+
+function emptyQuestionInput(
+  type: QuestionType = 'pretest',
+  chapter: QuestionChapter = 'chapter2',
+  orderIndex = 0,
+): QuestionInput {
+  return {
+    question_text: '',
+    options: [
+      { label: 'A', text: '' },
+      { label: 'B', text: '' },
+      { label: 'C', text: '' },
+      { label: 'D', text: '' },
+    ],
+    correct_answer: 'A',
+    type,
+    chapter,
+    order_index: orderIndex,
+  }
+}
 
 type FilterType = QuestionType | 'all'
 type FilterChapter = QuestionChapter | 'all'

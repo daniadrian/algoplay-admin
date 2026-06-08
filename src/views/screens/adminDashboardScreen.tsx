@@ -4,13 +4,11 @@ import {
   fetchAllTestResults,
   fetchAllQuestionnaires,
 } from '../../models/repositories/adminRepository'
-import type {
-  StudentRow,
-  GroupComparison,
-  ActivityProgress,
-  AdminActivityLog,
-  AdminProfile,
-} from '../../models/repositories/adminRepository'
+import type { StudentRow } from '../../types/admin/studentRow'
+import type { GroupComparison } from '../../types/admin/groupComparison'
+import type { ActivityProgress } from '../../types/admin/activityProgress'
+import type { AdminActivityLog } from '../../types/admin/adminActivityLog'
+import type { AdminProfile } from '../../types/admin/adminProfile'
 import { arrayToCsv, downloadCsv, formatSeconds } from '../../utils/exportUtils'
 
 type SortKey = 'name' | 'groupType' | 'totalXp' | 'level' | 'completedActivities'

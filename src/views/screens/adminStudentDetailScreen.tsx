@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { fetchStudentDetail } from '../../models/repositories/adminRepository'
-import type { StudentDetail, StudentTestResult } from '../../models/repositories/adminRepository'
+import type { StudentDetail } from '../../types/admin/studentDetail'
+import type { StudentTestResult } from '../../types/admin/studentTestResult'
 import { formatSeconds } from '../../utils/exportUtils'
 
 const ARCS_LABELS: Record<string, string[]> = {
