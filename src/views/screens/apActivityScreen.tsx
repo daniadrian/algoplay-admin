@@ -3,13 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import BlocklyWorkspace, { BlocklyWorkspaceRef } from '../components/blockly/blocklyWorkspace'
 import VisualStage, { VisualStageRef } from '../components/visualStage'
 import { useTimeTrackerController } from '../../controllers/useTimeTrackerController'
+import { useChapterController } from '../../controllers/useChapterController'
 import { useAppStore } from '../../stores/useAppStore'
 import { sendToNative, isWebView } from '../../libs/bridge'
 import { ACTIVITY_XP_BAB7 } from '../../utils/gamification'
 import { setAuthTokenFromNative } from '../../libs/supabaseClient'
-import { supabase } from '../../libs/supabaseClient'
-import { logActivity } from '../../models/repositories/activityRepository'
-import { upsertUserProgress } from '../../models/repositories/progressRepository'
 import type { ExecutionCommand } from '../../types/game/executionCommand'
 
 interface ActivityConfig {
@@ -85,7 +83,7 @@ export default function APActivityScreen({ activityId }: APActivityScreenProps) 
     const navigate = useNavigate()
     const { isGamified } = useAppStore()
     const { getElapsedTime } = useTimeTrackerController({ activityName: activityId, autoStart: true })
-
+    const { submitAPActivity } = useChapterController()
 
     useEffect(() => {
         if (isWebView()) {
@@ -125,32 +123,26 @@ export default function APActivityScreen({ activityId }: APActivityScreenProps) 
         if (isWebView()) {
             sendToNative({ type: 'ACTIVITY_COMPLETE', data: { score, timeSpent: getElapsedTime() } })
         } else {
-            const { data } = await supabase.auth.getSession()
-            const uid = data.session?.user?.id
-            if (uid) {
-                await logActivity(uid, activityId.toUpperCase(), getElapsedTime(), 1, score, true)
-                await upsertUserProgress(uid, 'chapter7', 'completed')
-                await upsertUserProgress(uid, 'posttest_chapter7', 'unlocked')
-            }
+            await submitAPActivity(activityId, getElapsedTime(), score)
         }
         setIsSubmitting(false)
         setSubmitted(true)
         if (!isWebView()) {
             setTimeout(() => navigate('/chapter7'), 1500)
         }
-    }, [submitted, isSubmitting, activityId, blockCount, getElapsedTime, navigate])
+    }, [submitted, isSubmitting, activityId, blockCount, getElapsedTime, navigate, submitAPActivity])
 
     const hasCode = commands.length > 0
 
     return (
         <div className="h-screen w-screen bg-slate-50 flex flex-col overflow-hidden select-none">
 
-
             {showChallenge && (
                 <div className="flex-shrink-0 bg-white border-b border-slate-200 p-4 shadow-sm z-10 transition-all">
                     <div className="flex items-start gap-4">
                         {!isWebView() && (
                             <button
+                                type="button"
                                 onClick={() => navigate(-1)}
                                 className="flex-shrink-0 mt-0.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 text-xs font-bold rounded-lg transition-all duration-150 border border-slate-200"
                             >← Kembali</button>
@@ -161,6 +153,7 @@ export default function APActivityScreen({ activityId }: APActivityScreenProps) 
                             <p className="text-slate-500 text-xs leading-relaxed">{config.objective}</p>
                         </div>
                         <button
+                            type="button"
                             onClick={() => setShowChallenge(false)}
                             className="flex-shrink-0 text-slate-400 hover:text-slate-700 text-lg font-bold leading-none p-1 rounded-md hover:bg-slate-100 transition-colors"
                         >
@@ -177,9 +170,7 @@ export default function APActivityScreen({ activityId }: APActivityScreenProps) 
                 </div>
             )}
 
-
             <div className="flex-1 min-h-0 relative">
-
                 <div className={`absolute inset-0 flex ${activeTab === 'editor' ? 'z-10' : 'opacity-0 pointer-events-none z-0'}`}>
                     <BlocklyWorkspace
                         ref={blocklyRef}
@@ -193,7 +184,6 @@ export default function APActivityScreen({ activityId }: APActivityScreenProps) 
                 {/* Output Tab */}
                 <div className={`absolute inset-0 overflow-y-auto bg-slate-50 ${activeTab === 'output' ? 'flex flex-col z-10' : 'opacity-0 pointer-events-none z-0'}`}>
                     <div className="flex flex-col items-center gap-4 p-4 pb-2">
-
                         {/* Canvas */}
                         <div className="w-full bg-white rounded-2xl shadow-sm overflow-hidden border border-slate-200">
                             <VisualStage
@@ -226,8 +216,8 @@ export default function APActivityScreen({ activityId }: APActivityScreenProps) 
                 {/* Action buttons — editor tab only */}
                 {activeTab === 'editor' && (
                     <div className="flex items-center gap-2 px-4 pt-3 pb-1 w-full overflow-x-auto no-scrollbar">
-                        {/* Run */}
                         <button
+                            type="button"
                             onClick={() => { handleExecute(); setActiveTab('output') }}
                             disabled={isRunning || !hasCode}
                             className="flex-1 flex items-center justify-center gap-1.5 py-2.5 min-w-[120px]
@@ -239,6 +229,7 @@ export default function APActivityScreen({ activityId }: APActivityScreenProps) 
                             {isRunning ? 'Berjalan...' : 'Jalankan'}
                         </button>
                         <button
+                            type="button"
                             onClick={() => blocklyRef.current?.clear()}
                             disabled={isRunning}
                             className="px-4 py-2.5 bg-red-50 text-red-600 hover:bg-red-100 font-bold border border-red-100 rounded-xl text-sm
@@ -246,18 +237,21 @@ export default function APActivityScreen({ activityId }: APActivityScreenProps) 
                             title="Hapus Semua"
                         >🗑️</button>
                         <button
+                            type="button"
                             onClick={() => blocklyRef.current?.undo()}
                             className="px-4 py-2.5 bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-800 font-bold rounded-xl text-sm
                                        active:scale-95 transition-all duration-150 flex-shrink-0"
                             title="Undo"
                         >↩️</button>
                         <button
+                            type="button"
                             onClick={() => blocklyRef.current?.redo()}
                             className="px-4 py-2.5 bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-800 font-bold rounded-xl text-sm
                                        active:scale-95 transition-all duration-150 flex-shrink-0"
                             title="Redo"
                         >↪️</button>
                         <button
+                            type="button"
                             onClick={() => {
                                 const next = blocklyRef.current?.toggleToolbox()
                                 if (next !== undefined) setToolboxVisible(next)
@@ -280,6 +274,7 @@ export default function APActivityScreen({ activityId }: APActivityScreenProps) 
                 {/* Tab switcher */}
                 <div className="flex gap-3 px-4 pt-2 pb-2">
                     <button
+                        type="button"
                         onClick={() => setActiveTab('editor')}
                         className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
                             ${activeTab === 'editor' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200'}`}
@@ -287,6 +282,7 @@ export default function APActivityScreen({ activityId }: APActivityScreenProps) 
                         📝 Editor
                     </button>
                     <button
+                        type="button"
                         onClick={() => setActiveTab('output')}
                         className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
                             ${activeTab === 'output' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200'}`}
@@ -295,6 +291,7 @@ export default function APActivityScreen({ activityId }: APActivityScreenProps) 
                     </button>
                     {!showChallenge && (
                         <button
+                            type="button"
                             onClick={() => setShowChallenge(true)}
                             className={`flex items-center justify-center px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200 ${config.color} shadow-sm hover:opacity-80`}
                             title="Lihat Tantangan"
@@ -306,26 +303,27 @@ export default function APActivityScreen({ activityId }: APActivityScreenProps) 
 
                 {/* Submit button */}
                 {activeTab === 'output' && hasRun ? (
-                    <div className="px-4 pt-1 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                    <div className="px-4 pt-1 pb-safe-or-4">
                         {submitted ? (
                             <div className="flex items-center justify-center gap-2 py-2.5 bg-green-50 border border-green-200 text-green-700 font-bold rounded-xl text-sm">
                                 ✅ Aktivitas berhasil dikumpulkan!
                             </div>
                         ) : (
                             <button
+                                type="button"
                                 onClick={handleSubmit}
                                 disabled={isSubmitting}
                                 className="w-full flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-700
                                            text-white font-bold rounded-xl text-sm shadow-sm
                                            disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed
-                                           active:bg-indigo-800 transition-all duration-150"
+                                           active:bg-indigo-800 transition-all duration-150 mb-4"
                             >
                                 {isSubmitting ? '⏳ Menyimpan...' : '📤 Kumpulkan'}
                             </button>
                         )}
                     </div>
                 ) : (
-                    <div style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }} />
+                    <div className="pb-4" />
                 )}
             </div>
         </div>

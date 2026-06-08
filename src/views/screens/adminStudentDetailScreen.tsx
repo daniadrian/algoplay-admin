@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { fetchStudentDetail } from '../../models/repositories/adminRepository'
-import type { StudentDetail } from '../../types/admin/studentDetail'
+import { useAdminStudentDetailController } from '../../controllers/useAdminController'
 import type { StudentTestResult } from '../../types/admin/studentTestResult'
 import { formatSeconds } from '../../utils/exportUtils'
 
@@ -25,16 +23,7 @@ const STATUS_STYLE: Record<string, { bg: string; text: string; icon: string }> =
 
 export default function AdminStudentDetailScreen() {
   const { id } = useParams<{ id: string }>()
-  const [detail, setDetail] = useState<StudentDetail | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    if (!id) return
-    fetchStudentDetail(id).then(d => {
-      setDetail(d)
-      setLoading(false)
-    })
-  }, [id])
+  const { detail, isLoading: loading } = useAdminStudentDetailController(id ?? '')
 
   if (loading) {
     return (

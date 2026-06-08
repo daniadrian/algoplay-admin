@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BeadPatternActivity from '../components/beadPatternActivity'
 import { useTimeTrackerController } from '../../controllers/useTimeTrackerController'
-import { supabase } from '../../libs/supabaseClient'
-import { upsertUserProgress } from '../../models/repositories/progressRepository'
+import { useChapterController } from '../../controllers/useChapterController'
 import { useAppStore } from '../../stores/useAppStore'
 
 
@@ -41,16 +40,11 @@ export default function Chapter2Screen() {
         activityName: 'chapter2_bead_pattern',
         autoStart: true,
     })
+    const { completeChapter2 } = useChapterController()
 
     const handleComplete = async (score: number) => {
         const timeSpent = await finishActivity(score, true)
-
-        const { data } = await supabase.auth.getSession()
-        const uid = data.session?.user?.id
-        if (uid) {
-            await upsertUserProgress(uid, 'chapter2', 'completed', timeSpent)
-            await upsertUserProgress(uid, 'posttest_chapter2', 'unlocked')
-        }
+        await completeChapter2(timeSpent)
     }
 
     return (

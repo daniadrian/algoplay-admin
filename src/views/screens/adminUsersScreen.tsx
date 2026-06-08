@@ -1,20 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { fetchAdminDashboardData } from '../../models/repositories/adminRepository'
-import type { StudentRow } from '../../types/admin/studentRow'
+import { useAdminStudentsController } from '../../controllers/useAdminController'
 import { arrayToCsv, downloadCsv } from '../../utils/exportUtils'
 
 export default function AdminUsersScreen() {
-  const [loading, setLoading] = useState(true)
-  const [students, setStudents] = useState<StudentRow[]>([])
+  const { students, isLoading: loading } = useAdminStudentsController()
   const [search, setSearch] = useState('')
-
-  useEffect(() => {
-    fetchAdminDashboardData().then(data => {
-      setStudents(data.students)
-      setLoading(false)
-    })
-  }, [])
 
   const filtered = students.filter(s =>
     s.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -51,6 +42,7 @@ export default function AdminUsersScreen() {
           <p className="text-slate-400 text-sm mt-1">{students.length} siswa terdaftar</p>
         </div>
         <button
+          type="button"
           onClick={handleExport}
           className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-medium transition-colors"
         >

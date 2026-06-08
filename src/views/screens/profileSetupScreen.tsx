@@ -1,90 +1,24 @@
 import { useState, useEffect, FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAppStore } from '../../stores/useAppStore'
-import { supabase } from '../../libs/supabaseClient'
-import { createProfile, getProfile } from '../../models/repositories/userRepository'
-import { initializeUserProgress } from '../../models/repositories/progressRepository'
+import { useUserController } from '../../controllers/useUserController'
 
 export default function ProfileSetupScreen() {
     const navigate = useNavigate()
-    const { setUserSession } = useAppStore()
+    const { checkExistingProfile, setupProfile, isLoading, error } = useUserController()
     const [name, setName] = useState('')
     const [className, setClassName] = useState('')
     const [groupType, setGroupType] = useState<'A' | 'B'>('A')
-    const [error, setError] = useState('')
-    const [isLoading, setIsLoading] = useState(false)
 
     useEffect(() => {
-        async function checkExistingProfile() {
-            const { data } = await supabase.auth.getSession()
-            const user = data.session?.user
-            if (!user) return
-
-            const profile = await getProfile(user.id)
-            if (profile) {
-                setUserSession({
-                    id: user.id,
-                    name: profile.name,
-                    email: user.email ?? '',
-                    className: profile.class_name ?? undefined,
-                    groupType: profile.group_type as 'A' | 'B',
-                    xp: 0,
-                    level: 1,
-                    badges: [],
-                })
-                navigate('/', { replace: true })
-            }
-        }
-        checkExistingProfile()
+        checkExistingProfile().then(hasProfile => {
+            if (hasProfile) navigate('/', { replace: true })
+        })
     }, [])
 
     async function handleSubmit(e: FormEvent) {
         e.preventDefault()
-        if (!name.trim()) {
-            setError('Nama lengkap wajib diisi.')
-            return
-        }
-        setError('')
-        setIsLoading(true)
-
-        const { data } = await supabase.auth.getSession()
-        const user = data.session?.user
-        if (!user) {
-            setError('Sesi tidak ditemukan. Silakan login ulang.')
-            setIsLoading(false)
-            navigate('/login')
-            return
-        }
-
-        const ok = await createProfile(
-            user.id,
-            name.trim(),
-            user.email ?? '',
-            groupType,
-            className.trim() || undefined
-        )
-
-        if (!ok) {
-            setError('Gagal menyimpan profil. Coba lagi.')
-            setIsLoading(false)
-            return
-        }
-
-        await initializeUserProgress(user.id)
-
-        setUserSession({
-            id: user.id,
-            name: name.trim(),
-            email: user.email ?? '',
-            className: className.trim() || undefined,
-            groupType,
-            xp: 0,
-            level: 1,
-            badges: [],
-        })
-
-        setIsLoading(false)
-        navigate('/')
+        const ok = await setupProfile({ name, className, groupType })
+        if (ok) navigate('/')
     }
 
     return (

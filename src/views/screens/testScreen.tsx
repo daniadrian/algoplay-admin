@@ -1,9 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { supabase } from '../../libs/supabaseClient'
-import { upsertUserProgress } from '../../models/repositories/progressRepository'
-import { fetchQuestions } from '../../models/repositories/questionRepository'
-import type { Question } from '../../models/entities/question'
+import { useTestController } from '../../controllers/useTestController'
 import type { QuestionType, QuestionChapter } from '../../types/questionTypes'
 
 const CHAPTER_LABELS: Record<QuestionChapter, string> = {
@@ -15,7 +12,6 @@ const TYPE_LABELS: Record<QuestionType, string> = {
   pretest: 'Pre-test',
   posttest: 'Post-test',
 }
-import { saveTestResult } from '../../models/repositories/testRepository'
 
 type TestState = 'loading' | 'empty' | 'quiz' | 'submitting' | 'result'
 
@@ -46,43 +42,37 @@ export default function TestScreen() {
   const { type, chapter } = useParams<{ type: string; chapter: string }>()
   const navigate = useNavigate()
 
-  const [testState, setTestState] = useState<TestState>('loading')
-  const [questions, setQuestions] = useState<Question[]>([])
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [answers, setAnswers] = useState<Record<string, string>>({})
-  const [score, setScore] = useState(0)
-  const [userId, setUserId] = useState<string | null>(null)
-  const [timeSpent, setTimeSpent] = useState(0)
-  const timer = useTimer()
+  const isValidParams =
+    (type === 'pretest' || type === 'posttest') &&
+    (chapter === 'chapter2' || chapter === 'chapter7')
 
   const questionType = type as QuestionType
   const questionChapter = chapter as QuestionChapter
 
-  const isValidParams =
-    (type === 'pretest' || type === 'posttest') &&
-    (chapter === 'chapter2' || chapter === 'chapter7')
+  const { questions, isLoading, isEmpty, isSubmitting, submitTest } = useTestController(
+    questionType,
+    questionChapter,
+  )
+
+  const [testState, setTestState] = useState<TestState>('loading')
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [answers, setAnswers] = useState<Record<string, string>>({})
+  const [score, setScore] = useState(0)
+  const [timeSpent, setTimeSpent] = useState(0)
+  const timer = useTimer()
 
   useEffect(() => {
     if (!isValidParams) {
       navigate('/')
       return
     }
-    supabase.auth.getSession().then(({ data }) => {
-      setUserId(data.session?.user?.id ?? null)
-    })
-    loadQuestions()
   }, [type, chapter])
 
-  async function loadQuestions() {
-    setTestState('loading')
-    const data = await fetchQuestions({ type: questionType, chapter: questionChapter })
-    if (data.length === 0) {
-      setTestState('empty')
-    } else {
-      setQuestions(data)
-      setTestState('quiz')
-    }
-  }
+  useEffect(() => {
+    if (isLoading) { setTestState('loading'); return }
+    if (isEmpty) { setTestState('empty'); return }
+    setTestState('quiz')
+  }, [isLoading, isEmpty])
 
   function selectAnswer(questionId: string, label: string) {
     setAnswers(prev => ({ ...prev, [questionId]: label }))
@@ -92,36 +82,8 @@ export default function TestScreen() {
     setTestState('submitting')
     const finalTime = timer.getElapsed()
     setTimeSpent(finalTime)
-
-    let correct = 0
-    for (const q of questions) {
-      if (answers[q.id] === q.correct_answer) correct++
-    }
+    const correct = await submitTest({ answers, timeSpentSeconds: finalTime })
     setScore(correct)
-
-    if (userId) {
-      await saveTestResult({
-        userId,
-        chapter: questionChapter,
-        type: questionType,
-        score: correct,
-        total: questions.length,
-        answers,
-        timeSpentSeconds: finalTime,
-      })
-
-      const progressId = `${questionType}_${questionChapter}`
-      await upsertUserProgress(userId, progressId, 'completed', finalTime)
-
-
-      if (questionType === 'pretest') {
-        await upsertUserProgress(userId, questionChapter, 'unlocked')
-        await upsertUserProgress(userId, `posttest_${questionChapter}`, 'unlocked')
-      } else if (questionType === 'posttest') {
-        await upsertUserProgress(userId, `questionnaire_${questionChapter}`, 'unlocked')
-      }
-    }
-
     setTestState('result')
   }
 
@@ -261,6 +223,7 @@ export default function TestScreen() {
                 Kembali ke Dashboard
               </Link>
               <button
+                type="button"
                 onClick={() => {
                   setAnswers({})
                   setCurrentIndex(0)
@@ -345,6 +308,7 @@ export default function TestScreen() {
               return (
                 <button
                   key={opt.label}
+                  type="button"
                   onClick={() => selectAnswer(currentQuestion.id, opt.label)}
                   className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all duration-150 ${
                     isSelected ? style.selected : `${style.base} text-slate-700`
@@ -367,6 +331,7 @@ export default function TestScreen() {
           {questions.map((q, i) => (
             <button
               key={q.id}
+              type="button"
               onClick={() => setCurrentIndex(i)}
               title={`Soal ${i + 1}`}
               className={`w-8 h-8 rounded-full text-xs font-bold transition-all ${
@@ -385,6 +350,7 @@ export default function TestScreen() {
         {/* Navigation */}
         <div className="flex items-center justify-between gap-3">
           <button
+            type="button"
             onClick={() => setCurrentIndex(i => Math.max(0, i - 1))}
             disabled={currentIndex === 0}
             className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl font-medium text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
@@ -394,11 +360,12 @@ export default function TestScreen() {
 
           {isLastQuestion ? (
             <button
+              type="button"
               onClick={handleSubmit}
-              disabled={testState === 'submitting' || !allAnswered}
+              disabled={testState === 'submitting' || isSubmitting || !allAnswered}
               className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm transition-colors shadow-sm shadow-indigo-200"
             >
-              {testState === 'submitting' ? (
+              {testState === 'submitting' || isSubmitting ? (
                 <>
                   <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   Menyimpan...
@@ -416,6 +383,7 @@ export default function TestScreen() {
             </button>
           ) : (
             <button
+              type="button"
               onClick={() => setCurrentIndex(i => Math.min(questions.length - 1, i + 1))}
               className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium text-sm transition-colors"
             >

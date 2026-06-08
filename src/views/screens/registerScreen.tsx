@@ -1,68 +1,24 @@
 import { useState, FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { signUpWithEmail, createProfile, signInWithGoogle } from '../../models/repositories/userRepository'
-import { initializeUserProgress } from '../../models/repositories/progressRepository'
-import { useAppStore } from '../../stores/useAppStore'
+import { useUserController } from '../../controllers/useUserController'
 
 export default function RegisterScreen() {
     const navigate = useNavigate()
-    const { setUserSession } = useAppStore()
+    const { registerWithEmail, registerWithGoogle, isLoading, error } = useUserController()
     const [name, setName] = useState('')
     const [className, setClassName] = useState('')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
-    const [groupType, setGroupType] = useState<"A" | "B">("A")
-    const [error, setError] = useState('')
-    const [isLoading, setIsLoading] = useState(false)
+    const [groupType, setGroupType] = useState<'A' | 'B'>('A')
 
     async function handleSubmit(e: FormEvent) {
         e.preventDefault()
-        setError('')
-        if (password.length < 6) {
-            setError('Password minimal 6 karakter.')
-            return
-        }
-        setIsLoading(true)
-
-        const { user, error: signUpErr } = await signUpWithEmail(email, password)
-        if (signUpErr || !user) {
-            setError(signUpErr ?? 'Gagal mendaftar. Coba lagi.')
-            setIsLoading(false)
-            return
-        }
-
-        const ok = await createProfile(user.id, name.trim(), email, groupType, className.trim() || undefined)
-        if (!ok) {
-            setError('Gagal menyimpan profil. Coba lagi.')
-            setIsLoading(false)
-            return
-        }
-
-        await initializeUserProgress(user.id)
-
-        setUserSession({
-            id: user.id,
-            name: name.trim(),
-            email,
-            className: className.trim() || undefined,
-            groupType,
-            xp: 0,
-            level: 1,
-            badges: [],
-        })
-
-        setIsLoading(false)
-        navigate('/')
+        const ok = await registerWithEmail({ name, className, email, password, groupType })
+        if (ok) navigate('/')
     }
 
     async function handleGoogleRegister() {
-        setError('')
-        setIsLoading(true)
-        const { error: err } = await signInWithGoogle()
-        if (err) {
-            setError('Gagal mendaftar dengan Google. Coba lagi.')
-            setIsLoading(false)
-        }
+        await registerWithGoogle()
     }
 
     return (
@@ -87,6 +43,7 @@ export default function RegisterScreen() {
 
                     {/* Google Register */}
                     <button
+                        type="button"
                         onClick={handleGoogleRegister}
                         disabled={isLoading}
                         className="w-full flex items-center justify-center gap-3 py-3 bg-white border-2 border-slate-200

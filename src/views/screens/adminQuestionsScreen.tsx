@@ -1,10 +1,5 @@
-import { useEffect, useState } from 'react'
-import {
-  fetchQuestions,
-  createQuestion,
-  updateQuestion,
-  deleteQuestion,
-} from '../../models/repositories/questionRepository'
+import { useState } from 'react'
+import { useAdminQuestionsController } from '../../controllers/useAdminController'
 import type { Question } from '../../models/entities/question'
 import type { QuestionInput } from '../../types/inputs/questionInput'
 import type { QuestionType, QuestionChapter } from '../../types/questionTypes'
@@ -43,8 +38,7 @@ type FilterType = QuestionType | 'all'
 type FilterChapter = QuestionChapter | 'all'
 
 export default function AdminQuestionsScreen() {
-  const [questions, setQuestions] = useState<Question[]>([])
-  const [loading, setLoading] = useState(true)
+  const { questions, isLoading: loading, addQuestion, editQuestion, removeQuestion } = useAdminQuestionsController()
   const [filterType, setFilterType] = useState<FilterType>('all')
   const [filterChapter, setFilterChapter] = useState<FilterChapter>('all')
   const [editingId, setEditingId] = useState<string | 'new' | null>(null)
@@ -53,15 +47,6 @@ export default function AdminQuestionsScreen() {
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
-
-  useEffect(() => { loadQuestions() }, [])
-
-  async function loadQuestions() {
-    setLoading(true)
-    const data = await fetchQuestions()
-    setQuestions(data)
-    setLoading(false)
-  }
 
   const filtered = questions.filter(q => {
     if (filterType !== 'all' && q.type !== filterType) return false
@@ -123,20 +108,18 @@ export default function AdminQuestionsScreen() {
     setError(null)
 
     if (editingId === 'new') {
-      const result = await createQuestion(formData)
+      const result = await addQuestion(formData)
       if (!result) {
         setError('Gagal menyimpan soal. Coba lagi.')
       } else {
-        setQuestions(prev => [...prev, result].sort((a, b) => a.order_index - b.order_index))
         closeForm()
         showSuccess('Soal berhasil ditambahkan!')
       }
     } else if (editingId) {
-      const result = await updateQuestion(editingId, formData)
+      const result = await editQuestion(editingId, formData)
       if (!result) {
         setError('Gagal memperbarui soal. Coba lagi.')
       } else {
-        setQuestions(prev => prev.map(q => (q.id === editingId ? result : q)))
         closeForm()
         showSuccess('Soal berhasil diperbarui!')
       }
@@ -146,11 +129,8 @@ export default function AdminQuestionsScreen() {
 
   async function handleDelete(id: string) {
     setDeletingId(id)
-    const ok = await deleteQuestion(id)
-    if (ok) {
-      setQuestions(prev => prev.filter(q => q.id !== id))
-      showSuccess('Soal berhasil dihapus.')
-    }
+    const ok = await removeQuestion(id)
+    if (ok) showSuccess('Soal berhasil dihapus.')
     setDeletingId(null)
   }
 
@@ -164,6 +144,7 @@ export default function AdminQuestionsScreen() {
           <p className="text-slate-400 text-sm mt-1">Kelola soal Pretest & Post-test untuk aplikasi mobile</p>
         </div>
         <button
+          type="button"
           onClick={openNewForm}
           disabled={editingId !== null}
           className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-sm font-medium transition-colors"
@@ -344,11 +325,11 @@ function QuestionForm({ data, isNew, saving, error, onChange, onSave, onCancel }
       )}
 
       <div className="flex items-center gap-3 pt-1">
-        <button onClick={onSave} disabled={saving}
+        <button type="button" onClick={onSave} disabled={saving}
           className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-lg text-sm font-medium transition-colors">
           {saving ? (<><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Menyimpan...</>) : '💾 Simpan Soal'}
         </button>
-        <button onClick={onCancel} disabled={saving}
+        <button type="button" onClick={onCancel} disabled={saving}
           className="px-5 py-2.5 bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-slate-300 rounded-lg text-sm font-medium transition-colors">
           Batal
         </button>
@@ -397,22 +378,22 @@ function QuestionCard({ question, number, isEditing, isDeleting, onEdit, onDelet
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <button onClick={onEdit} disabled={isDeleting}
+          <button type="button" onClick={onEdit} disabled={isDeleting}
             className="p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-40"
             title="Edit soal">✏️</button>
           {showConfirm ? (
             <div className="flex items-center gap-1">
-              <button onClick={() => { setShowConfirm(false); onDelete() }} disabled={isDeleting}
+              <button type="button" onClick={() => { setShowConfirm(false); onDelete() }} disabled={isDeleting}
                 className="px-2.5 py-1.5 text-xs bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition-colors disabled:opacity-40">
                 {isDeleting ? '...' : 'Hapus'}
               </button>
-              <button onClick={() => setShowConfirm(false)}
+              <button type="button" onClick={() => setShowConfirm(false)}
                 className="px-2.5 py-1.5 text-xs bg-slate-700 hover:bg-slate-600 text-slate-400 rounded-lg transition-colors">
                 Batal
               </button>
             </div>
           ) : (
-            <button onClick={() => setShowConfirm(true)} disabled={isDeleting}
+            <button type="button" onClick={() => setShowConfirm(true)} disabled={isDeleting}
               className="p-2 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors disabled:opacity-40"
               title="Hapus soal">🗑️</button>
           )}

@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { supabase } from '../../libs/supabaseClient'
-import { saveQuestionnaire } from '../../models/repositories/questionnaireRepository'
-import { upsertUserProgress } from '../../models/repositories/progressRepository'
+import { useQuestionnaireController } from '../../controllers/useQuestionnaireController'
 
 type QuestionnaireChapter = 'chapter2' | 'chapter7'
 
@@ -39,21 +37,17 @@ const CATEGORY_COLOR: Record<string, string> = {
 export default function QuestionnaireScreen() {
   const { chapter } = useParams<{ chapter: string }>()
   const navigate = useNavigate()
+  const { submitQuestionnaire, isSubmitting } = useQuestionnaireController()
 
   const [answers, setAnswers] = useState<Record<number, number>>({})
-  const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const [userId, setUserId] = useState<string | null>(null)
   const [currentIndex, setCurrentIndex] = useState(0)
 
   const questionChapter = chapter as QuestionnaireChapter
   const isValidChapter = chapter === 'chapter2' || chapter === 'chapter7'
 
   useEffect(() => {
-    if (!isValidChapter) { navigate('/'); return }
-    supabase.auth.getSession().then(({ data }) => {
-      setUserId(data.session?.user?.id ?? null)
-    })
+    if (!isValidChapter) navigate('/')
   }, [chapter])
 
   function selectAnswer(questionId: number, value: number) {
@@ -67,14 +61,9 @@ export default function QuestionnaireScreen() {
   const allAnswered = totalAnswered === ARCS_QUESTIONS.length
 
   async function handleSubmit() {
-    if (!allAnswered || submitting) return
-    setSubmitting(true)
-    if (userId) {
-      await saveQuestionnaire(userId, questionChapter, answers)
-      await upsertUserProgress(userId, `questionnaire_${questionChapter}`, 'completed')
-    }
-    setSubmitting(false)
-    setSubmitted(true)
+    if (!allAnswered || isSubmitting) return
+    const ok = await submitQuestionnaire(questionChapter, answers)
+    if (ok) setSubmitted(true)
   }
 
   if (submitted) {
@@ -87,6 +76,7 @@ export default function QuestionnaireScreen() {
             Kuesioner motivasi belajar kamu sudah berhasil tersimpan.
           </p>
           <button
+            type="button"
             onClick={() => navigate('/')}
             className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-colors"
           >
@@ -129,6 +119,7 @@ export default function QuestionnaireScreen() {
           {ARCS_QUESTIONS.map((_, i) => (
             <button
               key={i}
+              type="button"
               onClick={() => setCurrentIndex(i)}
               className={`w-8 h-8 rounded-full text-xs font-bold transition-all ${
                 i === currentIndex
@@ -162,6 +153,7 @@ export default function QuestionnaireScreen() {
               return (
                 <button
                   key={opt.value}
+                  type="button"
                   onClick={() => selectAnswer(currentQuestion.id, opt.value)}
                   className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all duration-150 ${
                     isSelected
@@ -188,6 +180,7 @@ export default function QuestionnaireScreen() {
         {/* Navigation */}
         <div className="flex items-center justify-between gap-3">
           <button
+            type="button"
             onClick={() => setCurrentIndex(i => Math.max(0, i - 1))}
             disabled={currentIndex === 0}
             className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl font-medium text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
@@ -197,6 +190,7 @@ export default function QuestionnaireScreen() {
 
           {currentIndex < ARCS_QUESTIONS.length - 1 ? (
             <button
+              type="button"
               onClick={() => setCurrentIndex(i => i + 1)}
               className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium text-sm transition-colors"
             >
@@ -204,11 +198,12 @@ export default function QuestionnaireScreen() {
             </button>
           ) : (
             <button
+              type="button"
               onClick={handleSubmit}
-              disabled={!allAnswered || submitting}
+              disabled={!allAnswered || isSubmitting}
               className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm transition-colors shadow-sm"
             >
-              {submitting ? (
+              {isSubmitting ? (
                 <>
                   <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   Menyimpan...

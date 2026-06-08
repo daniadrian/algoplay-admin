@@ -1,0 +1,58 @@
+import { useState, useEffect } from 'react'
+import { supabase } from '../libs/supabaseClient'
+import { getCompletedActivities } from '../models/repositories/activityRepository'
+import { getUserProgress } from '../models/repositories/progressRepository'
+import { fetchMyTestResults } from '../models/repositories/testRepository'
+import type { TestResult } from '../models/entities/testResult'
+import type { UserProgress } from '../models/entities/userProgress'
+import type { QuestionChapter } from '../types/questionTypes'
+
+export function useDashboardController() {
+    const [completedCount, setCompletedCount] = useState(0)
+    const [testResults, setTestResults] = useState<TestResult[]>([])
+    const [progress, setProgress] = useState<UserProgress[]>([])
+    const [isLoading, setIsLoading] = useState(true)
+
+    useEffect(() => {
+        loadDashboardData()
+    }, [])
+
+    async function loadDashboardData() {
+        setIsLoading(true)
+        const { data } = await supabase.auth.getSession()
+        const uid = data.session?.user?.id
+        if (!uid) { setIsLoading(false); return }
+
+        const [completed, results, prog] = await Promise.all([
+            getCompletedActivities(uid),
+            fetchMyTestResults(uid),
+            getUserProgress(uid),
+        ])
+        setCompletedCount(completed.size)
+        setTestResults(results)
+        setProgress(prog)
+        setIsLoading(false)
+    }
+
+    function getProgressStatus(chapterId: string): string {
+        return progress.find(p => p.chapter_id === chapterId)?.status ?? 'locked'
+    }
+
+    function isLocked(chapterId: string): boolean {
+        return getProgressStatus(chapterId) === 'locked'
+    }
+
+    function getTestResult(chapter: QuestionChapter, type: 'pretest' | 'posttest') {
+        return testResults.find(r => r.chapter === chapter && r.type === type) ?? null
+    }
+
+    return {
+        completedCount,
+        testResults,
+        progress,
+        isLoading,
+        getProgressStatus,
+        isLocked,
+        getTestResult,
+    }
+}

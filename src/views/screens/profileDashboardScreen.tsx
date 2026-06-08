@@ -1,13 +1,7 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAppStore } from '../../stores/useAppStore'
-import { supabase } from '../../libs/supabaseClient'
-import { getUserProgress } from '../../models/repositories/progressRepository'
-import { getQuestionnaires } from '../../models/repositories/questionnaireRepository'
-import { fetchMyTestResults } from '../../models/repositories/testRepository'
+import { useProfileController } from '../../controllers/useProfileController'
 import type { TestResult } from '../../models/entities/testResult'
-import type { UserProgress } from '../../models/entities/userProgress'
-import type { Questionnaire } from '../../models/entities/questionnaire'
 
 const ARCS_LABELS: Record<string, string[]> = {
   attention: ['item_1', 'item_2', 'item_3'],
@@ -16,51 +10,15 @@ const ARCS_LABELS: Record<string, string[]> = {
   satisfaction: ['item_10', 'item_11', 'item_12'],
 }
 
-function getArcsAverage(q: Questionnaire, dimension: string): number {
+function getArcsAverage(q: Record<string, number>, dimension: string): number {
   const keys = ARCS_LABELS[dimension] ?? []
-  const values = keys.map(k => (q as unknown as Record<string, number>)[k] ?? 0)
+  const values = keys.map(k => q[k] ?? 0)
   return values.reduce((a, b) => a + b, 0) / values.length
 }
 
 export default function ProfileDashboardScreen() {
   const { userSession } = useAppStore()
-  const [testResults, setTestResults] = useState<TestResult[]>([])
-  const [progress, setProgress] = useState<UserProgress[]>([])
-  const [questionnaires, setQuestionnaires] = useState<Questionnaire[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    loadData()
-  }, [])
-
-  async function loadData() {
-    setLoading(true)
-    const { data } = await supabase.auth.getSession()
-    const uid = data.session?.user?.id
-    if (!uid) { setLoading(false); return }
-
-    const [tr, prog, qs] = await Promise.all([
-      fetchMyTestResults(uid),
-      getUserProgress(uid),
-      getQuestionnaires(uid),
-    ])
-    setTestResults(tr)
-    setProgress(prog)
-    setQuestionnaires(qs)
-    setLoading(false)
-  }
-
-  function getTestResult(chapter: string, type: string) {
-    return testResults.find(r => r.chapter === chapter && r.type === type) ?? null
-  }
-
-  function getProgressStatus(chapterId: string) {
-    return progress.find(p => p.chapter_id === chapterId)?.status ?? 'locked'
-  }
-
-  function getProgressTime(chapterId: string) {
-    return progress.find(p => p.chapter_id === chapterId)?.time_spent_seconds ?? 0
-  }
+  const { testResults, questionnaires, isLoading, getTestResult, getProgressStatus, getProgressTime } = useProfileController()
 
   function formatTime(seconds: number) {
     if (seconds === 0) return '-'
@@ -75,7 +33,7 @@ export default function ProfileDashboardScreen() {
     completed: '✅',
   }
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
         <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
@@ -179,7 +137,7 @@ export default function ProfileDashboardScreen() {
                 <h3 className="text-sm font-bold text-slate-700 mb-3">Hasil Kuesioner RIMMS</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {Object.entries(ARCS_LABELS).map(([dim]) => {
-                    const avg = getArcsAverage(q, dim)
+                    const avg = getArcsAverage(q as unknown as Record<string, number>, dim)
                     const dimLabels: Record<string, string> = {
                       attention: 'Perhatian',
                       relevance: 'Relevansi',

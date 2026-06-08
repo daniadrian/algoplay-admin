@@ -1,28 +1,11 @@
-import { useEffect, useState } from 'react'
-import {
-  fetchAllActivityLogs,
-  fetchAllProfiles,
-} from '../../models/repositories/adminRepository'
-import type { AdminActivityLog } from '../../types/admin/adminActivityLog'
-import type { AdminProfile } from '../../types/admin/adminProfile'
-
-const ADMIN_EMAIL = 'admin@gmail.com'
+import { useState } from 'react'
+import { useAdminLogsController } from '../../controllers/useAdminController'
 import { arrayToCsv, downloadCsv, formatSeconds } from '../../utils/exportUtils'
 
 export default function AdminLogsScreen() {
-  const [loading, setLoading] = useState(true)
-  const [logs, setLogs] = useState<AdminActivityLog[]>([])
-  const [profiles, setProfiles] = useState<AdminProfile[]>([])
+  const { logs, profiles, isLoading: loading } = useAdminLogsController()
   const [filterActivity, setFilterActivity] = useState<string>('')
   const [filterGroup, setFilterGroup] = useState<string>('')
-
-  useEffect(() => {
-    Promise.all([fetchAllActivityLogs(), fetchAllProfiles()]).then(([logsData, profilesData]) => {
-      setLogs(logsData)
-      setProfiles(profilesData.filter(p => p.email !== ADMIN_EMAIL))
-      setLoading(false)
-    })
-  }, [])
 
   const profileMap = new Map(profiles.map(p => [p.id, p]))
   const activityNames = [...new Set(logs.map(l => l.activity_name))].sort()
@@ -77,6 +60,7 @@ export default function AdminLogsScreen() {
           <p className="text-slate-400 text-sm mt-1">{filtered.length} log ditampilkan</p>
         </div>
         <button
+          type="button"
           onClick={handleExport}
           className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-medium transition-colors"
         >

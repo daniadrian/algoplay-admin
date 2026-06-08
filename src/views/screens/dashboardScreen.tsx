@@ -1,49 +1,21 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAppStore } from '../../stores/useAppStore'
-import { supabase } from '../../libs/supabaseClient'
-import { signOut } from '../../models/repositories/userRepository'
-import { getCompletedActivities } from '../../models/repositories/activityRepository'
-import { getUserProgress } from '../../models/repositories/progressRepository'
-import { fetchMyTestResults } from '../../models/repositories/testRepository'
+import { useDashboardController } from '../../controllers/useDashboardController'
+import { useUserController } from '../../controllers/useUserController'
 import type { TestResult } from '../../models/entities/testResult'
 import type { QuestionChapter } from '../../types/questionTypes'
-import type { UserProgress } from '../../models/entities/userProgress'
 
 export default function DashboardScreen() {
     const { userSession, isGamified, setGamificationMode } = useAppStore()
     const navigate = useNavigate()
-    const [completedCount, setCompletedCount] = useState(0)
-    const [testResults, setTestResults] = useState<TestResult[]>([])
-    const [progress, setProgress] = useState<UserProgress[]>([])
-
-    useEffect(() => {
-        supabase.auth.getSession().then(({ data }) => {
-            const uid = data.session?.user?.id
-            if (uid) {
-                getCompletedActivities(uid).then((s) => setCompletedCount(s.size))
-                fetchMyTestResults(uid).then(setTestResults)
-                getUserProgress(uid).then(setProgress)
-            }
-        })
-    }, [])
+    const { completedCount, isLocked, getProgressStatus, getTestResult } = useDashboardController()
+    const { signOut } = useUserController()
 
     useEffect(() => {
         if (!userSession) return
         setGamificationMode(true)
     }, [userSession?.groupType])
-
-    function getProgressStatus(chapterId: string): string {
-        return progress.find(p => p.chapter_id === chapterId)?.status ?? 'locked'
-    }
-
-    function isLocked(chapterId: string): boolean {
-        return getProgressStatus(chapterId) === 'locked'
-    }
-
-    function getTestResult(chapter: QuestionChapter, type: 'pretest' | 'posttest') {
-        return testResults.find(r => r.chapter === chapter && r.type === type) ?? null
-    }
 
     async function handleSignOut() {
         await signOut()
@@ -81,6 +53,7 @@ export default function DashboardScreen() {
             {/* Welcome Section */}
             <section className="text-center py-8 relative">
                 <button
+                    type="button"
                     onClick={handleSignOut}
                     className="absolute right-0 top-0 px-4 py-2 bg-white hover:bg-slate-50
                                border border-slate-200 text-slate-500 hover:text-slate-800 text-sm font-medium

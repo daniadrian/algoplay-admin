@@ -1,36 +1,21 @@
 import { useState, FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { signInWithEmail, signInWithGoogle } from '../../models/repositories/userRepository'
+import { useUserController } from '../../controllers/useUserController'
 
 export default function LoginScreen() {
     const navigate = useNavigate()
+    const { loginWithEmail, loginWithGoogle, isLoading, error } = useUserController()
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
-    const [error, setError] = useState('')
-    const [isLoading, setIsLoading] = useState(false)
 
     async function handleSubmit(e: FormEvent) {
         e.preventDefault()
-        setError('')
-        setIsLoading(true)
-
-        const { error: err } = await signInWithEmail(email, password)
-        if (err) {
-            setError('Email atau password salah. Coba lagi.')
-        } else {
-            navigate('/')
-        }
-        setIsLoading(false)
+        const ok = await loginWithEmail(email, password)
+        if (ok) navigate('/')
     }
 
     async function handleGoogleLogin() {
-        setError('')
-        setIsLoading(true)
-        const { error: err } = await signInWithGoogle()
-        if (err) {
-            setError('Gagal login dengan Google. Coba lagi.')
-            setIsLoading(false)
-        }
+        await loginWithGoogle()
     }
 
     return (
@@ -55,6 +40,7 @@ export default function LoginScreen() {
 
                     {/* Google Login */}
                     <button
+                        type="button"
                         onClick={handleGoogleLogin}
                         disabled={isLoading}
                         className="w-full flex items-center justify-center gap-3 py-3 bg-white border-2 border-slate-200

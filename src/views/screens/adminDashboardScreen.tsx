@@ -1,47 +1,15 @@
-import { useEffect, useState } from 'react'
-import {
-  fetchAdminDashboardData,
-  fetchAllTestResults,
-  fetchAllQuestionnaires,
-} from '../../models/repositories/adminRepository'
-import type { StudentRow } from '../../types/admin/studentRow'
-import type { GroupComparison } from '../../types/admin/groupComparison'
-import type { ActivityProgress } from '../../types/admin/activityProgress'
-import type { AdminActivityLog } from '../../types/admin/adminActivityLog'
-import type { AdminProfile } from '../../types/admin/adminProfile'
+import { useState } from 'react'
+import { useAdminDashboardController } from '../../controllers/useAdminController'
 import { arrayToCsv, downloadCsv, formatSeconds } from '../../utils/exportUtils'
 
 type SortKey = 'name' | 'groupType' | 'totalXp' | 'level' | 'completedActivities'
 type SortDir = 'asc' | 'desc'
 
 export default function AdminDashboardScreen() {
-  const [loading, setLoading] = useState(true)
-  const [students, setStudents] = useState<StudentRow[]>([])
-  const [logs, setLogs] = useState<AdminActivityLog[]>([])
-  const [profiles, setProfiles] = useState<AdminProfile[]>([])
-  const [activityProgress, setActivityProgress] = useState<ActivityProgress[]>([])
-  const [groupComparison, setGroupComparison] = useState<GroupComparison[]>([])
+  const { students, logs, profiles, activityProgress, groupComparison, isLoading: loading, loadData, getAllTestResults, getAllQuestionnaires } = useAdminDashboardController()
   const [sortKey, setSortKey] = useState<SortKey>('name')
   const [sortDir, setSortDir] = useState<SortDir>('asc')
   const [searchQuery, setSearchQuery] = useState('')
-
-  useEffect(() => { loadData() }, [])
-
-  async function loadData() {
-    setLoading(true)
-    try {
-      const data = await fetchAdminDashboardData()
-      setStudents(data.students)
-      setLogs(data.logs)
-      setProfiles(data.profiles)
-      setActivityProgress(data.activityProgress)
-      setGroupComparison(data.groupComparison)
-    } catch (err) {
-      console.error('Failed to load admin data:', err)
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -87,8 +55,8 @@ export default function AdminDashboardScreen() {
   const handleExportFull = async () => {
     const profileMap = new Map(profiles.map(p => [p.id, p]))
     const [testResults, questionnaires] = await Promise.all([
-      fetchAllTestResults(),
-      fetchAllQuestionnaires(),
+      getAllTestResults(),
+      getAllQuestionnaires(),
     ])
 
     const testRows = testResults.map(r => {
@@ -200,12 +168,14 @@ export default function AdminDashboardScreen() {
         </div>
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={handleExportFull}
             className="flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg text-sm font-medium transition-colors"
           >
             📊 Export Nilai & ARCS
           </button>
           <button
+            type="button"
             onClick={loadData}
             className="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg text-sm font-medium transition-colors"
           >
@@ -252,7 +222,7 @@ export default function AdminDashboardScreen() {
 
       <Section title="Data Per-Siswa" icon="👥"
         action={
-          <button onClick={handleExportStudents}
+          <button type="button" onClick={handleExportStudents}
             className="flex items-center gap-2 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-medium transition-colors">
             📥 Export CSV
           </button>
@@ -342,7 +312,7 @@ export default function AdminDashboardScreen() {
 
       <Section title="Log Aktivitas Detail" icon="📋"
         action={
-          <button onClick={handleExportLogs}
+          <button type="button" onClick={handleExportLogs}
             className="flex items-center gap-2 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-medium transition-colors">
             📥 Export CSV
           </button>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
-import { signOut } from '../../models/repositories/userRepository'
+import { useUserController } from '../../controllers/useUserController'
 
 const navItems = [
   { path: '/admin', label: 'Dashboard', icon: '📊' },
@@ -12,6 +12,7 @@ const navItems = [
 export default function AdminLayout() {
   const location = useLocation()
   const navigate = useNavigate()
+  const { signOut } = useUserController()
   const [collapsed, setCollapsed] = useState(false)
 
   const handleLogout = async () => {

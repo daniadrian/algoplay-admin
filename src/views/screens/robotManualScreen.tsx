@@ -8,8 +8,8 @@ import { useTimeTrackerController } from '../../controllers/useTimeTrackerContro
 import { useAppStore } from '../../stores/useAppStore'
 import { sendToNative, isWebView } from '../../libs/bridge'
 import { ACTIVITY_XP_BAB7 } from '../../utils/gamification'
-import { setAuthTokenFromNative, supabase } from '../../libs/supabaseClient'
-import { logActivity } from '../../models/repositories/activityRepository'
+import { setAuthTokenFromNative } from '../../libs/supabaseClient'
+import { useChapterController } from '../../controllers/useChapterController'
 
 registerRobotBlocks()
 
@@ -195,6 +195,7 @@ export default function RobotManualScreen() {
     const navigate = useNavigate()
     const { isGamified } = useAppStore()
     const { getElapsedTime } = useTimeTrackerController({ activityName: 'ap-k7-08', autoStart: true })
+    const { submitRobotActivity } = useChapterController()
 
 
     useEffect(() => {
@@ -418,11 +419,7 @@ export default function RobotManualScreen() {
         if (isWebView()) {
             sendToNative({ type: 'ACTIVITY_COMPLETE', data: { score: ACTIVITY_XP_BAB7['ap-k7-08'], timeSpent: getElapsedTime() } })
         } else {
-            const { data } = await supabase.auth.getSession()
-            const uid = data.session?.user?.id
-            if (uid) {
-                await logActivity(uid, 'AP-K7-08-U', getElapsedTime(), 1, ACTIVITY_XP_BAB7['ap-k7-08'], true)
-            }
+            await submitRobotActivity('ap-k7-08', getElapsedTime(), ACTIVITY_XP_BAB7['ap-k7-08'])
         }
         setIsSubmitting(false)
         setSubmitted(true)
@@ -459,6 +456,7 @@ export default function RobotManualScreen() {
                 <div className="flex items-start gap-4">
                     {!isWebView() && (
                         <button
+                            type="button"
                             onClick={() => navigate(-1)}
                             className="flex-shrink-0 mt-0.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 text-xs font-bold rounded-lg transition-all duration-150 border border-slate-200"
                         >← Kembali</button>
@@ -474,6 +472,7 @@ export default function RobotManualScreen() {
                 {SPRITE_DEFS.map((def, i) => (
                     <button
                         key={i}
+                        type="button"
                         onClick={() => switchSpriteTab(i)}
                         className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150 border flex-shrink-0 shadow-sm
                             ${activeSprite === i
@@ -542,6 +541,7 @@ export default function RobotManualScreen() {
                         </div>
 
                         <button
+                            type="button"
                             onClick={handleReset}
                             disabled={isRunning}
                             className="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl border border-slate-200
@@ -557,6 +557,7 @@ export default function RobotManualScreen() {
 
                 <div className="flex items-center gap-2 px-4 pt-3 pb-1 w-full overflow-x-auto no-scrollbar">
                     <button
+                        type="button"
                         onClick={handleRun}
                         disabled={isRunning}
                         className="flex-1 flex items-center justify-center gap-2 py-2.5 min-w-[150px]
@@ -566,11 +567,13 @@ export default function RobotManualScreen() {
                         {isRunning ? '⏳ Menjalankan...' : '▶ Jalankan Semua'}
                     </button>
                     <button
+                        type="button"
                         onClick={() => wsRef.current?.undo(false)}
                         className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl text-sm
                                    active:scale-95 transition-all duration-150 flex-shrink-0"
                     >↩️</button>
                     <button
+                        type="button"
                         onClick={() => wsRef.current?.clear()}
                         disabled={isRunning}
                         className="px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 font-bold rounded-xl text-sm border border-red-100
@@ -578,6 +581,7 @@ export default function RobotManualScreen() {
                     >🗑️</button>
                     {activeTab === 'editor' && (
                         <button
+                            type="button"
                             onClick={toggleToolbox}
                             title={toolboxVisible ? 'Sembunyikan blok' : 'Tampilkan blok'}
                             className={`px-4 py-2.5 font-bold rounded-xl text-sm active:scale-95 transition-all duration-150 flex-shrink-0 border
@@ -593,11 +597,13 @@ export default function RobotManualScreen() {
 
                 <div className="flex gap-3 px-4 pt-2 pb-2">
                     <button
+                        type="button"
                         onClick={() => setActiveTab('editor')}
                         className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
                             ${activeTab === 'editor' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200'}`}
                     >📝 Editor</button>
                     <button
+                        type="button"
                         onClick={() => setActiveTab('grid')}
                         className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
                             ${activeTab === 'grid' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200'}`}
@@ -613,6 +619,7 @@ export default function RobotManualScreen() {
                             </div>
                         ) : (
                             <button
+                                type="button"
                                 onClick={handleSubmit}
                                 disabled={isSubmitting}
                                 className="w-full flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-700
