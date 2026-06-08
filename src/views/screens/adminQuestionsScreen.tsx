@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAdminQuestionsController } from '../../controllers/useAdminController'
+import { useAdminController } from '../../controllers/useAdminController'
 import type { Question } from '../../models/entities/question'
 import type { QuestionInput } from '../../types/inputs/questionInput'
 import type { QuestionType, QuestionChapter } from '../../types/questionTypes'
@@ -38,7 +38,7 @@ type FilterType = QuestionType | 'all'
 type FilterChapter = QuestionChapter | 'all'
 
 export default function AdminQuestionsScreen() {
-  const { questions, isLoading: loading, addQuestion, editQuestion, removeQuestion } = useAdminQuestionsController()
+  const { questions, isQuestionsLoading: loading, addQuestion, editQuestion, removeQuestion } = useAdminController()
   const [filterType, setFilterType] = useState<FilterType>('all')
   const [filterChapter, setFilterChapter] = useState<FilterChapter>('all')
   const [editingId, setEditingId] = useState<string | 'new' | null>(null)

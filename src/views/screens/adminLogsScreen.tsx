@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { useAdminLogsController } from '../../controllers/useAdminController'
+import { useAdminController } from '../../controllers/useAdminController'
 import { arrayToCsv, downloadCsv, formatSeconds } from '../../utils/exportUtils'
 
 export default function AdminLogsScreen() {
-  const { logs, profiles, isLoading: loading } = useAdminLogsController()
+  const { logs, profiles, isLoading: loading } = useAdminController()
   const [filterActivity, setFilterActivity] = useState<string>('')
   const [filterGroup, setFilterGroup] = useState<string>('')
 

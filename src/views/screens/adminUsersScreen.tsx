@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAdminStudentsController } from '../../controllers/useAdminController'
+import { useAdminController } from '../../controllers/useAdminController'
 import { arrayToCsv, downloadCsv } from '../../utils/exportUtils'
 
 export default function AdminUsersScreen() {
-  const { students, isLoading: loading } = useAdminStudentsController()
+  const { students, isLoading: loading } = useAdminController()
   const [search, setSearch] = useState('')
 
   const filtered = students.filter(s =>

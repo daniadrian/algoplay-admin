@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom'
-import { useAdminStudentDetailController } from '../../controllers/useAdminController'
+import { useAdminController } from '../../controllers/useAdminController'
 import type { StudentTestResult } from '../../types/admin/studentTestResult'
 import { formatSeconds } from '../../utils/exportUtils'
 
@@ -23,7 +23,7 @@ const STATUS_STYLE: Record<string, { bg: string; text: string; icon: string }> =
 
 export default function AdminStudentDetailScreen() {
   const { id } = useParams<{ id: string }>()
-  const { detail, isLoading: loading } = useAdminStudentDetailController(id ?? '')
+  const { detail, isDetailLoading: loading } = useAdminController(id)
 
   if (loading) {
     return (

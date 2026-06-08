@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { useAdminDashboardController } from '../../controllers/useAdminController'
+import { useAdminController } from '../../controllers/useAdminController'
 import { arrayToCsv, downloadCsv, formatSeconds } from '../../utils/exportUtils'
 
 type SortKey = 'name' | 'groupType' | 'totalXp' | 'level' | 'completedActivities'
 type SortDir = 'asc' | 'desc'
 
 export default function AdminDashboardScreen() {
-  const { students, logs, profiles, activityProgress, groupComparison, isLoading: loading, loadData, getAllTestResults, getAllQuestionnaires } = useAdminDashboardController()
+  const { students, logs, profiles, activityProgress, groupComparison, isLoading: loading, loadData, getAllTestResults, getAllQuestionnaires } = useAdminController()
   const [sortKey, setSortKey] = useState<SortKey>('name')
   const [sortDir, setSortDir] = useState<SortDir>('asc')
   const [searchQuery, setSearchQuery] = useState('')

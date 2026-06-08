@@ -4,8 +4,6 @@ import {
     fetchStudentDetail,
     fetchAllTestResults,
     fetchAllQuestionnaires,
-    fetchAllActivityLogs,
-    fetchAllProfiles,
 } from '../models/repositories/adminRepository'
 import {
     fetchQuestions,
@@ -22,38 +20,9 @@ import type { AdminProfile } from '../types/admin/adminProfile'
 import type { Question } from '../models/entities/question'
 import type { QuestionInput } from '../types/inputs/questionInput'
 
-export function useAdminStudentsController() {
-    const [students, setStudents] = useState<StudentRow[]>([])
-    const [isLoading, setIsLoading] = useState(true)
+const ADMIN_EMAIL = 'admin@gmail.com'
 
-    useEffect(() => { loadStudents() }, [])
-
-    async function loadStudents() {
-        setIsLoading(true)
-        const data = await fetchAdminDashboardData()
-        setStudents(data.students)
-        setIsLoading(false)
-    }
-
-    return { students, isLoading }
-}
-
-export function useAdminStudentDetailController(id: string) {
-    const [detail, setDetail] = useState<StudentDetail | null>(null)
-    const [isLoading, setIsLoading] = useState(true)
-
-    useEffect(() => {
-        if (!id) return
-        fetchStudentDetail(id).then(d => {
-            setDetail(d)
-            setIsLoading(false)
-        })
-    }, [id])
-
-    return { detail, isLoading }
-}
-
-export function useAdminDashboardController() {
+export function useAdminController(id?: string) {
     const [students, setStudents] = useState<StudentRow[]>([])
     const [logs, setLogs] = useState<AdminActivityLog[]>([])
     const [profiles, setProfiles] = useState<AdminProfile[]>([])
@@ -61,7 +30,24 @@ export function useAdminDashboardController() {
     const [groupComparison, setGroupComparison] = useState<GroupComparison[]>([])
     const [isLoading, setIsLoading] = useState(true)
 
+    const [detail, setDetail] = useState<StudentDetail | null>(null)
+    const [isDetailLoading, setIsDetailLoading] = useState(true)
+
+    const [questions, setQuestions] = useState<Question[]>([])
+    const [isQuestionsLoading, setIsQuestionsLoading] = useState(true)
+
     useEffect(() => { loadData() }, [])
+
+    useEffect(() => {
+        if (!id) return
+        setIsDetailLoading(true)
+        fetchStudentDetail(id).then(d => {
+            setDetail(d)
+            setIsDetailLoading(false)
+        })
+    }, [id])
+
+    useEffect(() => { loadQuestions() }, [])
 
     async function loadData() {
         setIsLoading(true)
@@ -69,7 +55,7 @@ export function useAdminDashboardController() {
             const data = await fetchAdminDashboardData()
             setStudents(data.students)
             setLogs(data.logs)
-            setProfiles(data.profiles)
+            setProfiles(data.profiles.filter(p => p.email !== ADMIN_EMAIL))
             setActivityProgress(data.activityProgress)
             setGroupComparison(data.groupComparison)
         } catch (err) {
@@ -79,46 +65,19 @@ export function useAdminDashboardController() {
         }
     }
 
+    async function loadQuestions() {
+        setIsQuestionsLoading(true)
+        const data = await fetchQuestions()
+        setQuestions(data)
+        setIsQuestionsLoading(false)
+    }
+
     async function getAllTestResults() {
         return fetchAllTestResults()
     }
 
     async function getAllQuestionnaires() {
         return fetchAllQuestionnaires()
-    }
-
-    return { students, logs, profiles, activityProgress, groupComparison, isLoading, loadData, getAllTestResults, getAllQuestionnaires }
-}
-
-export function useAdminLogsController() {
-    const [logs, setLogs] = useState<AdminActivityLog[]>([])
-    const [profiles, setProfiles] = useState<AdminProfile[]>([])
-    const [isLoading, setIsLoading] = useState(true)
-
-    const ADMIN_EMAIL = 'admin@gmail.com'
-
-    useEffect(() => {
-        Promise.all([fetchAllActivityLogs(), fetchAllProfiles()]).then(([logsData, profilesData]) => {
-            setLogs(logsData)
-            setProfiles(profilesData.filter(p => p.email !== ADMIN_EMAIL))
-            setIsLoading(false)
-        })
-    }, [])
-
-    return { logs, profiles, isLoading }
-}
-
-export function useAdminQuestionsController() {
-    const [questions, setQuestions] = useState<Question[]>([])
-    const [isLoading, setIsLoading] = useState(true)
-
-    useEffect(() => { loadQuestions() }, [])
-
-    async function loadQuestions() {
-        setIsLoading(true)
-        const data = await fetchQuestions()
-        setQuestions(data)
-        setIsLoading(false)
     }
 
     async function addQuestion(input: QuestionInput): Promise<Question | null> {
@@ -145,5 +104,22 @@ export function useAdminQuestionsController() {
         return ok
     }
 
-    return { questions, isLoading, addQuestion, editQuestion, removeQuestion }
+    return {
+        students,
+        logs,
+        profiles,
+        activityProgress,
+        groupComparison,
+        isLoading,
+        loadData,
+        getAllTestResults,
+        getAllQuestionnaires,
+        detail,
+        isDetailLoading,
+        questions,
+        isQuestionsLoading,
+        addQuestion,
+        editQuestion,
+        removeQuestion,
+    }
 }
