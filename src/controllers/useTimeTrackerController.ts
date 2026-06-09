@@ -1,6 +1,8 @@
 import { useEffect, useRef, useCallback } from 'react'
 import { useAppStore } from '../stores/useAppStore'
-import { logActivity } from '../models/repositories/activityRepository'
+import { ActivityRepository } from '../models/repositories/activityRepository'
+
+const activityRepository = new ActivityRepository()
 
 interface UseTimeTrackerOptions {
     activityName: string
@@ -29,7 +31,7 @@ export function useTimeTrackerController({ activityName, autoStart = true }: Use
             if (hasStartedRef.current && activityStartTime) {
                 const elapsed = stopActivity()
                 if (userSession && elapsed > 0) {
-                    logActivity(
+                    activityRepository.logActivity(
                         userSession.id,
                         activityName,
                         elapsed,
@@ -45,7 +47,7 @@ export function useTimeTrackerController({ activityName, autoStart = true }: Use
         const elapsed = stopActivity()
 
         if (userSession && elapsed > 0) {
-            await logActivity(
+            await activityRepository.logActivity(
                 userSession.id,
                 activityName,
                 elapsed,

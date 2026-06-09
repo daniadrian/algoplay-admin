@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../libs/supabaseClient'
-import { getCompletedActivities } from '../models/repositories/activityRepository'
-import { getUserProgress } from '../models/repositories/progressRepository'
-import { fetchMyTestResults } from '../models/repositories/testRepository'
+import { ActivityRepository } from '../models/repositories/activityRepository'
+import { ProgressRepository } from '../models/repositories/progressRepository'
+import { TestRepository } from '../models/repositories/testRepository'
+
+const activityRepository = new ActivityRepository()
+const progressRepository = new ProgressRepository()
+const testRepository = new TestRepository()
 import type { TestResult } from '../models/entities/testResult'
 import type { UserProgress } from '../models/entities/userProgress'
 import type { QuestionChapter } from '../types/questionTypes'
@@ -24,9 +28,9 @@ export function useDashboardController() {
         if (!uid) { setIsLoading(false); return }
 
         const [completed, results, prog] = await Promise.all([
-            getCompletedActivities(uid),
-            fetchMyTestResults(uid),
-            getUserProgress(uid),
+            activityRepository.getCompletedActivities(uid),
+            testRepository.fetchMyTestResults(uid),
+            progressRepository.getUserProgress(uid),
         ])
         setCompletedCount(completed.size)
         setTestResults(results)

@@ -1,15 +1,11 @@
 import { useState } from 'react'
 import { supabase } from '../libs/supabaseClient'
 import { useAppStore } from '../stores/useAppStore'
-import {
-    signInWithEmail,
-    signInWithGoogle,
-    signUpWithEmail,
-    createProfile,
-    getProfile,
-    signOut as repoSignOut,
-} from '../models/repositories/userRepository'
-import { initializeUserProgress } from '../models/repositories/progressRepository'
+import { UserRepository } from '../models/repositories/userRepository'
+import { ProgressRepository } from '../models/repositories/progressRepository'
+
+const userRepository = new UserRepository()
+const progressRepository = new ProgressRepository()
 
 interface RegisterInput {
     name: string
@@ -37,7 +33,7 @@ export function useUserController() {
     async function loginWithEmail(email: string, password: string): Promise<boolean> {
         setError(null)
         setIsLoading(true)
-        const { error: err } = await signInWithEmail(email, password)
+        const { error: err } = await userRepository.signInWithEmail(email, password)
         setIsLoading(false)
         if (err) {
             setError('Email atau password salah. Coba lagi.')
@@ -49,7 +45,7 @@ export function useUserController() {
     async function loginWithGoogle(): Promise<boolean> {
         setError(null)
         setIsLoading(true)
-        const { error: err } = await signInWithGoogle()
+        const { error: err } = await userRepository.signInWithGoogle()
         if (err) {
             setError('Gagal login dengan Google. Coba lagi.')
             setIsLoading(false)
@@ -66,14 +62,14 @@ export function useUserController() {
         }
         setIsLoading(true)
 
-        const { user, error: signUpErr } = await signUpWithEmail(input.email, input.password)
+        const { user, error: signUpErr } = await userRepository.signUpWithEmail(input.email, input.password)
         if (signUpErr || !user) {
             setError(signUpErr ?? 'Gagal mendaftar. Coba lagi.')
             setIsLoading(false)
             return false
         }
 
-        const ok = await createProfile(
+        const ok = await userRepository.createProfile(
             user.id,
             input.name.trim(),
             input.email,
@@ -86,7 +82,7 @@ export function useUserController() {
             return false
         }
 
-        await initializeUserProgress(user.id)
+        await progressRepository.initializeUserProgress(user.id)
 
         setUserSession({
             id: user.id,
@@ -106,7 +102,7 @@ export function useUserController() {
     async function registerWithGoogle(): Promise<boolean> {
         setError(null)
         setIsLoading(true)
-        const { error: err } = await signInWithGoogle()
+        const { error: err } = await userRepository.signInWithGoogle()
         if (err) {
             setError('Gagal mendaftar dengan Google. Coba lagi.')
             setIsLoading(false)
@@ -120,7 +116,7 @@ export function useUserController() {
         const user = data.session?.user
         if (!user) return false
 
-        const profile = await getProfile(user.id)
+        const profile = await userRepository.getProfile(user.id)
         if (profile) {
             setUserSession({
                 id: user.id,
@@ -153,7 +149,7 @@ export function useUserController() {
             return false
         }
 
-        const ok = await createProfile(
+        const ok = await userRepository.createProfile(
             user.id,
             input.name.trim(),
             user.email ?? '',
@@ -166,7 +162,7 @@ export function useUserController() {
             return false
         }
 
-        await initializeUserProgress(user.id)
+        await progressRepository.initializeUserProgress(user.id)
 
         setUserSession({
             id: user.id,
@@ -184,7 +180,7 @@ export function useUserController() {
     }
 
     async function signOut(): Promise<void> {
-        await repoSignOut()
+        await userRepository.signOut()
     }
 
     return {

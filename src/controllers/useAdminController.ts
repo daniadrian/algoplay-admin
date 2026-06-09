@@ -1,16 +1,9 @@
 import { useState, useEffect } from 'react'
-import {
-    fetchAdminDashboardData,
-    fetchStudentDetail,
-    fetchAllTestResults,
-    fetchAllQuestionnaires,
-} from '../models/repositories/adminRepository'
-import {
-    fetchQuestions,
-    createQuestion,
-    updateQuestion,
-    deleteQuestion,
-} from '../models/repositories/questionRepository'
+import { AdminRepository } from '../models/repositories/adminRepository'
+import { QuestionRepository } from '../models/repositories/questionRepository'
+
+const adminRepository = new AdminRepository()
+const questionRepository = new QuestionRepository()
 import type { StudentRow } from '../types/admin/studentRow'
 import type { StudentDetail } from '../types/admin/studentDetail'
 import type { GroupComparison } from '../types/admin/groupComparison'
@@ -41,7 +34,7 @@ export function useAdminController(id?: string) {
     useEffect(() => {
         if (!id) return
         setIsDetailLoading(true)
-        fetchStudentDetail(id).then(d => {
+        adminRepository.fetchStudentDetail(id).then(d => {
             setDetail(d)
             setIsDetailLoading(false)
         })
@@ -52,7 +45,7 @@ export function useAdminController(id?: string) {
     async function loadData() {
         setIsLoading(true)
         try {
-            const data = await fetchAdminDashboardData()
+            const data = await adminRepository.fetchAdminDashboardData()
             setStudents(data.students)
             setLogs(data.logs)
             setProfiles(data.profiles.filter(p => p.email !== ADMIN_EMAIL))
@@ -67,21 +60,21 @@ export function useAdminController(id?: string) {
 
     async function loadQuestions() {
         setIsQuestionsLoading(true)
-        const data = await fetchQuestions()
+        const data = await questionRepository.fetchQuestions()
         setQuestions(data)
         setIsQuestionsLoading(false)
     }
 
     async function getAllTestResults() {
-        return fetchAllTestResults()
+        return adminRepository.fetchAllTestResults()
     }
 
     async function getAllQuestionnaires() {
-        return fetchAllQuestionnaires()
+        return adminRepository.fetchAllQuestionnaires()
     }
 
     async function addQuestion(input: QuestionInput): Promise<Question | null> {
-        const result = await createQuestion(input)
+        const result = await questionRepository.createQuestion(input)
         if (result) {
             setQuestions(prev => [...prev, result].sort((a, b) => a.order_index - b.order_index))
         }
@@ -89,7 +82,7 @@ export function useAdminController(id?: string) {
     }
 
     async function editQuestion(id: string, input: QuestionInput): Promise<Question | null> {
-        const result = await updateQuestion(id, input)
+        const result = await questionRepository.updateQuestion(id, input)
         if (result) {
             setQuestions(prev => prev.map(q => q.id === id ? result : q))
         }
@@ -97,7 +90,7 @@ export function useAdminController(id?: string) {
     }
 
     async function removeQuestion(id: string): Promise<boolean> {
-        const ok = await deleteQuestion(id)
+        const ok = await questionRepository.deleteQuestion(id)
         if (ok) {
             setQuestions(prev => prev.filter(q => q.id !== id))
         }

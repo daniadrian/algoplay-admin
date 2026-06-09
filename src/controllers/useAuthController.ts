@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../libs/supabaseClient'
-import { getProfile } from '../models/repositories/userRepository'
+import { UserRepository } from '../models/repositories/userRepository'
+
+const userRepository = new UserRepository()
 import { useAppStore } from '../stores/useAppStore'
 import type { Session } from '@supabase/supabase-js'
 
@@ -40,7 +42,7 @@ export function useAuthController() {
     async function loadUserProfile(s: Session) {
         setIsLoading(true)
         try {
-            const profile = await getProfile(s.user.id)
+            const profile = await userRepository.getProfile(s.user.id)
 
             if (profile) {
                 const { data: stats, error: statsError } = await supabase

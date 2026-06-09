@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../libs/supabaseClient'
-import { getUserProgress } from '../models/repositories/progressRepository'
-import { getQuestionnaires } from '../models/repositories/questionnaireRepository'
-import { fetchMyTestResults } from '../models/repositories/testRepository'
+import { ProgressRepository } from '../models/repositories/progressRepository'
+import { QuestionnaireRepository } from '../models/repositories/questionnaireRepository'
+import { TestRepository } from '../models/repositories/testRepository'
+
+const progressRepository = new ProgressRepository()
+const questionnaireRepository = new QuestionnaireRepository()
+const testRepository = new TestRepository()
 import type { TestResult } from '../models/entities/testResult'
 import type { UserProgress } from '../models/entities/userProgress'
 import type { Questionnaire } from '../models/entities/questionnaire'
@@ -22,9 +26,9 @@ export function useProfileController() {
         if (!uid) { setIsLoading(false); return }
 
         const [tr, prog, qs] = await Promise.all([
-            fetchMyTestResults(uid),
-            getUserProgress(uid),
-            getQuestionnaires(uid),
+            testRepository.fetchMyTestResults(uid),
+            progressRepository.getUserProgress(uid),
+            questionnaireRepository.getQuestionnaires(uid),
         ])
         setTestResults(tr)
         setProgress(prog)

@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { supabase } from '../libs/supabaseClient'
-import { saveQuestionnaire } from '../models/repositories/questionnaireRepository'
-import { upsertUserProgress } from '../models/repositories/progressRepository'
+import { QuestionnaireRepository } from '../models/repositories/questionnaireRepository'
+import { ProgressRepository } from '../models/repositories/progressRepository'
+
+const questionnaireRepository = new QuestionnaireRepository()
+const progressRepository = new ProgressRepository()
 
 type QuestionnaireChapter = 'chapter2' | 'chapter7'
 
@@ -24,8 +27,8 @@ export function useQuestionnaireController() {
             return false
         }
 
-        await saveQuestionnaire(userId, chapter, answers)
-        await upsertUserProgress(userId, `questionnaire_${chapter}`, 'completed')
+        await questionnaireRepository.saveQuestionnaire(userId, chapter, answers)
+        await progressRepository.upsertUserProgress(userId, `questionnaire_${chapter}`, 'completed')
 
         setIsSubmitting(false)
         return true
