@@ -11,7 +11,7 @@ export default function LoginScreen() {
     async function handleSubmit(e: FormEvent) {
         e.preventDefault()
         const ok = await loginWithEmail(email, password)
-        if (ok) navigate('/')
+        if (ok) navigate('/admin')
     }
 
     async function handleGoogleLogin() {
