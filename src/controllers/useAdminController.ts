@@ -1,9 +1,6 @@
 import { useState, useEffect } from 'react'
 import { AdminRepository } from '../models/repositories/adminRepository'
 import { QuestionRepository } from '../models/repositories/questionRepository'
-
-const adminRepository = new AdminRepository()
-const questionRepository = new QuestionRepository()
 import type { StudentRow } from '../types/admin/studentRow'
 import type { StudentDetail } from '../types/admin/studentDetail'
 import type { GroupComparison } from '../types/admin/groupComparison'
@@ -16,6 +13,8 @@ import type { QuestionInput } from '../types/inputs/questionInput'
 const ADMIN_EMAIL = 'admin@gmail.com'
 
 export function useAdminController(id?: string) {
+    const adminRepository = new AdminRepository()
+    const questionRepository = new QuestionRepository()
     const [students, setStudents] = useState<StudentRow[]>([])
     const [logs, setLogs] = useState<AdminActivityLog[]>([])
     const [profiles, setProfiles] = useState<AdminProfile[]>([])

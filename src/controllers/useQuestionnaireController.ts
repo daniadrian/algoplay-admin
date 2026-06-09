@@ -3,12 +3,11 @@ import { supabase } from '../libs/supabaseClient'
 import { QuestionnaireRepository } from '../models/repositories/questionnaireRepository'
 import { ProgressRepository } from '../models/repositories/progressRepository'
 
-const questionnaireRepository = new QuestionnaireRepository()
-const progressRepository = new ProgressRepository()
-
 type QuestionnaireChapter = 'chapter2' | 'chapter7'
 
 export function useQuestionnaireController() {
+    const questionnaireRepository = new QuestionnaireRepository()
+    const progressRepository = new ProgressRepository()
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [error, setError] = useState<string | null>(null)
 

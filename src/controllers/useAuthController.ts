@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../libs/supabaseClient'
 import { UserRepository } from '../models/repositories/userRepository'
-
-const userRepository = new UserRepository()
 import { useAppStore } from '../stores/useAppStore'
 import type { Session } from '@supabase/supabase-js'
 
 export function useAuthController() {
+    const userRepository = new UserRepository()
     const [session, setSession] = useState<Session | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [needsProfileSetup, setNeedsProfileSetup] = useState(false)

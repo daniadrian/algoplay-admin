@@ -3,15 +3,14 @@ import { supabase } from '../libs/supabaseClient'
 import { ActivityRepository } from '../models/repositories/activityRepository'
 import { ProgressRepository } from '../models/repositories/progressRepository'
 import { TestRepository } from '../models/repositories/testRepository'
-
-const activityRepository = new ActivityRepository()
-const progressRepository = new ProgressRepository()
-const testRepository = new TestRepository()
 import type { TestResult } from '../models/entities/testResult'
 import type { UserProgress } from '../models/entities/userProgress'
 import type { QuestionChapter } from '../types/questionTypes'
 
 export function useDashboardController() {
+    const activityRepository = new ActivityRepository()
+    const progressRepository = new ProgressRepository()
+    const testRepository = new TestRepository()
     const [completedCount, setCompletedCount] = useState(0)
     const [testResults, setTestResults] = useState<TestResult[]>([])
     const [progress, setProgress] = useState<UserProgress[]>([])

@@ -2,14 +2,13 @@ import { useEffect, useRef, useCallback } from 'react'
 import { useAppStore } from '../stores/useAppStore'
 import { ActivityRepository } from '../models/repositories/activityRepository'
 
-const activityRepository = new ActivityRepository()
-
 interface UseTimeTrackerOptions {
     activityName: string
     autoStart?: boolean
 }
 
 export function useTimeTrackerController({ activityName, autoStart = true }: UseTimeTrackerOptions) {
+    const activityRepository = new ActivityRepository()
     const {
         userSession,
         startActivity,

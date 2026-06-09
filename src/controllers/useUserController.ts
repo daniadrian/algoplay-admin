@@ -4,9 +4,6 @@ import { useAppStore } from '../stores/useAppStore'
 import { UserRepository } from '../models/repositories/userRepository'
 import { ProgressRepository } from '../models/repositories/progressRepository'
 
-const userRepository = new UserRepository()
-const progressRepository = new ProgressRepository()
-
 interface RegisterInput {
     name: string
     className: string
@@ -22,6 +19,8 @@ interface SetupProfileInput {
 }
 
 export function useUserController() {
+    const userRepository = new UserRepository()
+    const progressRepository = new ProgressRepository()
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const { setUserSession } = useAppStore()

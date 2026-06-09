@@ -3,10 +3,6 @@ import { supabase } from '../libs/supabaseClient'
 import { QuestionRepository } from '../models/repositories/questionRepository'
 import { TestRepository } from '../models/repositories/testRepository'
 import { ProgressRepository } from '../models/repositories/progressRepository'
-
-const questionRepository = new QuestionRepository()
-const testRepository = new TestRepository()
-const progressRepository = new ProgressRepository()
 import type { Question } from '../models/entities/question'
 import type { QuestionType, QuestionChapter } from '../types/questionTypes'
 
@@ -16,6 +12,9 @@ interface SubmitTestInput {
 }
 
 export function useTestController(type: QuestionType, chapter: QuestionChapter) {
+    const questionRepository = new QuestionRepository()
+    const testRepository = new TestRepository()
+    const progressRepository = new ProgressRepository()
     const [questions, setQuestions] = useState<Question[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [isEmpty, setIsEmpty] = useState(false)

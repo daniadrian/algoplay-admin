@@ -3,15 +3,14 @@ import { supabase } from '../libs/supabaseClient'
 import { ProgressRepository } from '../models/repositories/progressRepository'
 import { QuestionnaireRepository } from '../models/repositories/questionnaireRepository'
 import { TestRepository } from '../models/repositories/testRepository'
-
-const progressRepository = new ProgressRepository()
-const questionnaireRepository = new QuestionnaireRepository()
-const testRepository = new TestRepository()
 import type { TestResult } from '../models/entities/testResult'
 import type { UserProgress } from '../models/entities/userProgress'
 import type { Questionnaire } from '../models/entities/questionnaire'
 
 export function useProfileController() {
+    const progressRepository = new ProgressRepository()
+    const questionnaireRepository = new QuestionnaireRepository()
+    const testRepository = new TestRepository()
     const [testResults, setTestResults] = useState<TestResult[]>([])
     const [progress, setProgress] = useState<UserProgress[]>([])
     const [questionnaires, setQuestionnaires] = useState<Questionnaire[]>([])

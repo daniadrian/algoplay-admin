@@ -2,10 +2,10 @@ import { supabase } from '../libs/supabaseClient'
 import { ActivityRepository } from '../models/repositories/activityRepository'
 import { ProgressRepository } from '../models/repositories/progressRepository'
 
-const activityRepository = new ActivityRepository()
-const progressRepository = new ProgressRepository()
-
 export function useChapterController() {
+    const activityRepository = new ActivityRepository()
+    const progressRepository = new ProgressRepository()
+
     async function completeChapter2(timeSpent: number): Promise<void> {
         const { data } = await supabase.auth.getSession()
         const uid = data.session?.user?.id
