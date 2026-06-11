@@ -8,30 +8,10 @@ import type { ActivityProgress } from '../types/admin/activityProgress'
 import type { AdminActivityLog } from '../types/admin/adminActivityLog'
 import type { AdminProfile } from '../types/admin/adminProfile'
 import type { Question } from '../models/entities/question'
-import type { QuestionInput } from '../types/inputs/questionInput'
+import { emptyQuestionInput, type QuestionInput } from '../types/inputs/questionInput'
 import type { QuestionType, QuestionChapter } from '../types/questionTypes'
 
 const ADMIN_EMAIL = 'admin@gmail.com'
-
-function emptyQuestionInput(
-    type: QuestionType = 'pretest',
-    chapter: QuestionChapter = 'chapter2',
-    orderIndex = 0,
-): QuestionInput {
-    return {
-        question_text: '',
-        options: [
-            { label: 'A', text: '' },
-            { label: 'B', text: '' },
-            { label: 'C', text: '' },
-            { label: 'D', text: '' },
-        ],
-        correct_answer: 'A',
-        type,
-        chapter,
-        order_index: orderIndex,
-    }
-}
 
 export function useAdminController(id?: string) {
     const adminRepository = new AdminRepository()
