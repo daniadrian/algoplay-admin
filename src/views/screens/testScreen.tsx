@@ -1,6 +1,7 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useTestController } from '../../controllers/useTestController'
+import { useTimerController } from '../../controllers/useTimerController'
 import type { QuestionType, QuestionChapter } from '../../types/questionTypes'
 
 const CHAPTER_LABELS: Record<QuestionChapter, string> = {
@@ -11,31 +12,6 @@ const CHAPTER_LABELS: Record<QuestionChapter, string> = {
 const TYPE_LABELS: Record<QuestionType, string> = {
   pretest: 'Pre-test',
   posttest: 'Post-test',
-}
-
-type TestState = 'loading' | 'empty' | 'quiz' | 'submitting' | 'result'
-
-function useTimer() {
-  const startRef = useRef<number>(Date.now())
-  const [elapsed, setElapsed] = useState(0)
-
-  useEffect(() => {
-    startRef.current = Date.now()
-    const interval = setInterval(() => {
-      setElapsed(Math.floor((Date.now() - startRef.current) / 1000))
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [])
-
-  function getElapsed() {
-    return Math.floor((Date.now() - startRef.current) / 1000)
-  }
-
-  const mins = Math.floor(elapsed / 60)
-  const secs = elapsed % 60
-  const formatted = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
-
-  return { elapsed, formatted, getElapsed }
 }
 
 export default function TestScreen() {
@@ -49,17 +25,14 @@ export default function TestScreen() {
   const questionType = type as QuestionType
   const questionChapter = chapter as QuestionChapter
 
-  const { questions, isLoading, isEmpty, isSubmitting, submitTest } = useTestController(
-    questionType,
-    questionChapter,
-  )
+  const {
+    questions, isSubmitting,
+    testState, currentIndex, setCurrentIndex,
+    answers, score, timeSpent,
+    selectAnswer, handleSubmit, resetQuiz,
+  } = useTestController(questionType, questionChapter)
 
-  const [testState, setTestState] = useState<TestState>('loading')
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [answers, setAnswers] = useState<Record<string, string>>({})
-  const [score, setScore] = useState(0)
-  const [timeSpent, setTimeSpent] = useState(0)
-  const timer = useTimer()
+  const timer = useTimerController()
 
   useEffect(() => {
     if (!isValidParams) {
@@ -67,25 +40,6 @@ export default function TestScreen() {
       return
     }
   }, [type, chapter])
-
-  useEffect(() => {
-    if (isLoading) { setTestState('loading'); return }
-    if (isEmpty) { setTestState('empty'); return }
-    setTestState('quiz')
-  }, [isLoading, isEmpty])
-
-  function selectAnswer(questionId: string, label: string) {
-    setAnswers(prev => ({ ...prev, [questionId]: label }))
-  }
-
-  async function handleSubmit() {
-    setTestState('submitting')
-    const finalTime = timer.getElapsed()
-    setTimeSpent(finalTime)
-    const correct = await submitTest({ answers, timeSpentSeconds: finalTime })
-    setScore(correct)
-    setTestState('result')
-  }
 
   const currentQuestion = questions[currentIndex]
   const totalAnswered = Object.keys(answers).length
@@ -224,12 +178,7 @@ export default function TestScreen() {
               </Link>
               <button
                 type="button"
-                onClick={() => {
-                  setAnswers({})
-                  setCurrentIndex(0)
-                  setScore(0)
-                  setTestState('quiz')
-                }}
+                onClick={resetQuiz}
                 className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-medium text-sm transition-colors"
               >
                 Ulangi
@@ -361,7 +310,7 @@ export default function TestScreen() {
           {isLastQuestion ? (
             <button
               type="button"
-              onClick={handleSubmit}
+              onClick={() => handleSubmit(timer.getElapsed())}
               disabled={testState === 'submitting' || isSubmitting || !allAnswered}
               className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm transition-colors shadow-sm shadow-indigo-200"
             >

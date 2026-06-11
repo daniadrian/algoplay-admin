@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuestionnaireController } from '../../controllers/useQuestionnaireController'
 
@@ -37,11 +37,7 @@ const CATEGORY_COLOR: Record<string, string> = {
 export default function QuestionnaireScreen() {
   const { chapter } = useParams<{ chapter: string }>()
   const navigate = useNavigate()
-  const { submitQuestionnaire, isSubmitting } = useQuestionnaireController()
-
-  const [answers, setAnswers] = useState<Record<number, number>>({})
-  const [submitted, setSubmitted] = useState(false)
-  const [currentIndex, setCurrentIndex] = useState(0)
+  const { isSubmitting, answers, submitted, currentIndex, setCurrentIndex, selectAnswer, handleSubmit } = useQuestionnaireController()
 
   const questionChapter = chapter as QuestionnaireChapter
   const isValidChapter = chapter === 'chapter2' || chapter === 'chapter7'
@@ -50,21 +46,10 @@ export default function QuestionnaireScreen() {
     if (!isValidChapter) navigate('/')
   }, [chapter])
 
-  function selectAnswer(questionId: number, value: number) {
-    setAnswers(prev => ({ ...prev, [questionId]: value }))
-    if (currentIndex < ARCS_QUESTIONS.length - 1) {
-      setTimeout(() => setCurrentIndex(i => i + 1), 300)
-    }
-  }
-
   const totalAnswered = Object.keys(answers).length
   const allAnswered = totalAnswered === ARCS_QUESTIONS.length
-
-  async function handleSubmit() {
-    if (!allAnswered || isSubmitting) return
-    const ok = await submitQuestionnaire(questionChapter, answers)
-    if (ok) setSubmitted(true)
-  }
+  const currentQuestion = ARCS_QUESTIONS[currentIndex]
+  const progress = (totalAnswered / ARCS_QUESTIONS.length) * 100
 
   if (submitted) {
     return (
@@ -86,9 +71,6 @@ export default function QuestionnaireScreen() {
       </div>
     )
   }
-
-  const currentQuestion = ARCS_QUESTIONS[currentIndex]
-  const progress = (totalAnswered / ARCS_QUESTIONS.length) * 100
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -154,7 +136,7 @@ export default function QuestionnaireScreen() {
                 <button
                   key={opt.value}
                   type="button"
-                  onClick={() => selectAnswer(currentQuestion.id, opt.value)}
+                  onClick={() => selectAnswer(currentQuestion.id, opt.value, ARCS_QUESTIONS.length)}
                   className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all duration-150 ${
                     isSelected
                       ? 'border-indigo-500 bg-indigo-50'
@@ -199,7 +181,7 @@ export default function QuestionnaireScreen() {
           ) : (
             <button
               type="button"
-              onClick={handleSubmit}
+              onClick={() => handleSubmit(questionChapter, ARCS_QUESTIONS.length)}
               disabled={!allAnswered || isSubmitting}
               className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm transition-colors shadow-sm"
             >

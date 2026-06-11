@@ -10,11 +10,19 @@ export function useQuestionnaireController() {
     const progressRepository = new ProgressRepository()
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const [answers, setAnswers] = useState<Record<number, number>>({})
+    const [submitted, setSubmitted] = useState(false)
+    const [currentIndex, setCurrentIndex] = useState(0)
 
-    async function submitQuestionnaire(
-        chapter: QuestionnaireChapter,
-        answers: Record<number, number>,
-    ): Promise<boolean> {
+    function selectAnswer(questionId: number, value: number, totalQuestions: number) {
+        setAnswers(prev => ({ ...prev, [questionId]: value }))
+        if (currentIndex < totalQuestions - 1) {
+            setTimeout(() => setCurrentIndex(i => i + 1), 300)
+        }
+    }
+
+    async function handleSubmit(chapter: QuestionnaireChapter, totalQuestions: number): Promise<void> {
+        if (isSubmitting || Object.keys(answers).length < totalQuestions) return
         setIsSubmitting(true)
         setError(null)
 
@@ -23,15 +31,15 @@ export function useQuestionnaireController() {
         if (!userId) {
             setError('Sesi tidak ditemukan.')
             setIsSubmitting(false)
-            return false
+            return
         }
 
         await questionnaireRepository.saveQuestionnaire(userId, chapter, answers)
         await progressRepository.upsertUserProgress(userId, `questionnaire_${chapter}`, 'completed')
 
         setIsSubmitting(false)
-        return true
+        setSubmitted(true)
     }
 
-    return { submitQuestionnaire, isSubmitting, error }
+    return { isSubmitting, error, answers, submitted, currentIndex, setCurrentIndex, selectAnswer, handleSubmit }
 }

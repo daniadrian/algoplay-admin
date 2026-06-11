@@ -14,39 +14,20 @@ const TYPE_LABELS: Record<QuestionType, string> = {
   posttest: 'Post-test',
 }
 
-function emptyQuestionInput(
-  type: QuestionType = 'pretest',
-  chapter: QuestionChapter = 'chapter2',
-  orderIndex = 0,
-): QuestionInput {
-  return {
-    question_text: '',
-    options: [
-      { label: 'A', text: '' },
-      { label: 'B', text: '' },
-      { label: 'C', text: '' },
-      { label: 'D', text: '' },
-    ],
-    correct_answer: 'A',
-    type,
-    chapter,
-    order_index: orderIndex,
-  }
-}
-
 type FilterType = QuestionType | 'all'
 type FilterChapter = QuestionChapter | 'all'
 
 export default function AdminQuestionsScreen() {
-  const { questions, isQuestionsLoading: loading, addQuestion, editQuestion, removeQuestion } = useAdminController()
+  const {
+    questions, isQuestionsLoading: loading,
+    editingId, formData, setFormData,
+    saving, deletingId, questionError, questionSuccessMsg,
+    openNewForm, openEditForm, closeForm,
+    handleSaveQuestion, handleDeleteQuestion,
+  } = useAdminController()
+
   const [filterType, setFilterType] = useState<FilterType>('all')
   const [filterChapter, setFilterChapter] = useState<FilterChapter>('all')
-  const [editingId, setEditingId] = useState<string | 'new' | null>(null)
-  const [formData, setFormData] = useState<QuestionInput>(emptyQuestionInput())
-  const [saving, setSaving] = useState(false)
-  const [deletingId, setDeletingId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [successMsg, setSuccessMsg] = useState<string | null>(null)
 
   const filtered = questions.filter(q => {
     if (filterType !== 'all' && q.type !== filterType) return false
@@ -61,79 +42,6 @@ export default function AdminQuestionsScreen() {
     return acc
   }, {})
 
-  function showSuccess(msg: string) {
-    setSuccessMsg(msg)
-    setTimeout(() => setSuccessMsg(null), 3000)
-  }
-
-  function openNewForm() {
-    const defaultType: QuestionType = filterType !== 'all' ? filterType : 'pretest'
-    const defaultChapter: QuestionChapter = filterChapter !== 'all' ? filterChapter : 'chapter2'
-    const orderIndex = questions.filter(q => q.type === defaultType && q.chapter === defaultChapter).length + 1
-    setFormData(emptyQuestionInput(defaultType, defaultChapter, orderIndex))
-    setEditingId('new')
-    setError(null)
-  }
-
-  function openEditForm(q: Question) {
-    setFormData({
-      question_text: q.question_text,
-      options: q.options,
-      correct_answer: q.correct_answer,
-      type: q.type,
-      chapter: q.chapter,
-      order_index: q.order_index,
-    })
-    setEditingId(q.id)
-    setError(null)
-  }
-
-  function closeForm() {
-    setEditingId(null)
-    setError(null)
-  }
-
-  function validateForm(): string | null {
-    if (!formData.question_text.trim()) return 'Teks soal tidak boleh kosong.'
-    for (const opt of formData.options) {
-      if (!opt.text.trim()) return `Opsi ${opt.label} tidak boleh kosong.`
-    }
-    return null
-  }
-
-  async function handleSave() {
-    const validationError = validateForm()
-    if (validationError) { setError(validationError); return }
-    setSaving(true)
-    setError(null)
-
-    if (editingId === 'new') {
-      const result = await addQuestion(formData)
-      if (!result) {
-        setError('Gagal menyimpan soal. Coba lagi.')
-      } else {
-        closeForm()
-        showSuccess('Soal berhasil ditambahkan!')
-      }
-    } else if (editingId) {
-      const result = await editQuestion(editingId, formData)
-      if (!result) {
-        setError('Gagal memperbarui soal. Coba lagi.')
-      } else {
-        closeForm()
-        showSuccess('Soal berhasil diperbarui!')
-      }
-    }
-    setSaving(false)
-  }
-
-  async function handleDelete(id: string) {
-    setDeletingId(id)
-    const ok = await removeQuestion(id)
-    if (ok) showSuccess('Soal berhasil dihapus.')
-    setDeletingId(null)
-  }
-
   const groupKeys = Object.keys(grouped).sort()
 
   return (
@@ -145,7 +53,7 @@ export default function AdminQuestionsScreen() {
         </div>
         <button
           type="button"
-          onClick={openNewForm}
+          onClick={() => openNewForm(filterType, filterChapter)}
           disabled={editingId !== null}
           className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-sm font-medium transition-colors"
         >
@@ -153,20 +61,22 @@ export default function AdminQuestionsScreen() {
         </button>
       </div>
 
-      {successMsg && (
+      {questionSuccessMsg && (
         <div className="flex items-center gap-3 px-4 py-3 bg-emerald-500/20 border border-emerald-500/30 rounded-lg text-emerald-400 text-sm">
-          ✓ {successMsg}
+          ✓ {questionSuccessMsg}
         </div>
       )}
 
       <div className="flex flex-wrap gap-3">
         <select value={filterChapter} onChange={e => setFilterChapter(e.target.value as FilterChapter)}
+          title="Filter berdasarkan bab"
           className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
           <option value="all">Semua Bab</option>
           <option value="chapter2">Bab 2: Pola & Pattern</option>
           <option value="chapter7">Bab 7: Scratch Visual</option>
         </select>
         <select value={filterType} onChange={e => setFilterType(e.target.value as FilterType)}
+          title="Filter berdasarkan tipe"
           className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
           <option value="all">Semua Tipe</option>
           <option value="pretest">Pre-test</option>
@@ -182,9 +92,9 @@ export default function AdminQuestionsScreen() {
           data={formData}
           isNew={editingId === 'new'}
           saving={saving}
-          error={error}
+          error={questionError}
           onChange={setFormData}
-          onSave={handleSave}
+          onSave={handleSaveQuestion}
           onCancel={closeForm}
         />
       )}
@@ -221,7 +131,7 @@ export default function AdminQuestionsScreen() {
                       isEditing={editingId === q.id}
                       isDeleting={deletingId === q.id}
                       onEdit={() => openEditForm(q)}
-                      onDelete={() => handleDelete(q.id)}
+                      onDelete={() => handleDeleteQuestion(q.id)}
                     />
                   ))}
                 </div>
@@ -263,6 +173,7 @@ function QuestionForm({ data, isNew, saving, error, onChange, onSave, onCancel }
         <div>
           <label className="block text-slate-400 text-xs font-medium mb-1.5">Bab</label>
           <select value={data.chapter} onChange={e => onChange({ ...data, chapter: e.target.value as QuestionChapter })}
+            title="Pilih bab"
             className="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="chapter2">Bab 2: Pola & Pattern</option>
             <option value="chapter7">Bab 7: Scratch Visual</option>
@@ -271,6 +182,7 @@ function QuestionForm({ data, isNew, saving, error, onChange, onSave, onCancel }
         <div>
           <label className="block text-slate-400 text-xs font-medium mb-1.5">Tipe</label>
           <select value={data.type} onChange={e => onChange({ ...data, type: e.target.value as QuestionType })}
+            title="Pilih tipe soal"
             className="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="pretest">Pre-test</option>
             <option value="posttest">Post-test</option>
@@ -280,6 +192,7 @@ function QuestionForm({ data, isNew, saving, error, onChange, onSave, onCancel }
           <label className="block text-slate-400 text-xs font-medium mb-1.5">Nomor Urut</label>
           <input type="number" min={1} value={data.order_index}
             onChange={e => onChange({ ...data, order_index: parseInt(e.target.value) || 0 })}
+            title="Nomor urut soal"
             className="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
       </div>
