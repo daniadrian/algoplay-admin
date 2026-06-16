@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { AdminRepository } from '../models/repositories/adminRepository'
 import { QuestionRepository } from '../models/repositories/questionRepository'
+import { arrayToCsv, downloadCsv } from '../utils/exportUtils'
 import type { StudentRow } from '../types/admin/studentRow'
 import type { StudentDetail } from '../types/admin/studentDetail'
 import type { GroupComparison } from '../types/admin/groupComparison'
@@ -78,6 +79,116 @@ export function useAdminController(id?: string) {
 
     async function getAllQuestionnaires() {
         return adminRepository.fetchAllQuestionnaires()
+    }
+
+    function handleExportStudents() {
+        const csv = arrayToCsv(students, [
+            { key: 'name', label: 'Nama' },
+            { key: 'email', label: 'Email' },
+            { key: 'groupType', label: 'Grup' },
+            { key: 'totalXp', label: 'Total XP' },
+            { key: 'level', label: 'Level' },
+            { key: 'badgesEarned', label: 'Badges' },
+            { key: 'completedActivities', label: 'Aktivitas Selesai' },
+            { key: 'lastActive', label: 'Terakhir Aktif' },
+        ])
+        downloadCsv(csv, `students_${new Date().toISOString().slice(0, 10)}.csv`)
+    }
+
+    async function handleExportFull() {
+        const profileMap = new Map(profiles.map(p => [p.id, p]))
+        const [testResults, questionnaires] = await Promise.all([
+            getAllTestResults(),
+            getAllQuestionnaires(),
+        ])
+
+        const testRows = testResults.map(r => {
+            const profile = profileMap.get(r.user_id)
+            return {
+                nama: profile?.name ?? '-',
+                email: profile?.email ?? '-',
+                grup: profile?.group_type ?? '-',
+                bab: r.chapter,
+                jenis: r.type,
+                benar: r.score,
+                total: r.total,
+                persen: r.total > 0 ? Math.round((r.score / r.total) * 100) : 0,
+                waktuDetik: r.time_spent_seconds ?? 0,
+                tanggal: new Date(r.completed_at).toLocaleString('id-ID'),
+            }
+        })
+        downloadCsv(arrayToCsv(testRows, [
+            { key: 'nama',       label: 'Nama'          },
+            { key: 'email',      label: 'Email'         },
+            { key: 'grup',       label: 'Grup'          },
+            { key: 'bab',        label: 'Bab'           },
+            { key: 'jenis',      label: 'Jenis Test'    },
+            { key: 'benar',      label: 'Jawaban Benar' },
+            { key: 'total',      label: 'Total Soal'    },
+            { key: 'persen',     label: 'Nilai (%)'     },
+            { key: 'waktuDetik', label: 'Waktu (detik)' },
+            { key: 'tanggal',    label: 'Tanggal'       },
+        ]), `nilai_test_${new Date().toISOString().slice(0, 10)}.csv`)
+
+        const qRows = questionnaires.map(q => {
+            const profile = profileMap.get(q.user_id)
+            const items = [q.item_1,q.item_2,q.item_3,q.item_4,q.item_5,q.item_6,q.item_7,q.item_8,q.item_9,q.item_10,q.item_11,q.item_12]
+            const avgPerhatian   = ((q.item_1 + q.item_2 + q.item_9) / 3).toFixed(2)
+            const avgRelevansi   = ((q.item_3 + q.item_4 + q.item_10) / 3).toFixed(2)
+            const avgPercayaDiri = ((q.item_5 + q.item_6 + q.item_11) / 3).toFixed(2)
+            const avgKepuasan    = ((q.item_7 + q.item_8 + q.item_12) / 3).toFixed(2)
+            const avgTotal       = (items.reduce((a, b) => a + b, 0) / items.length).toFixed(2)
+            return {
+                nama: profile?.name ?? '-', email: profile?.email ?? '-',
+                grup: profile?.group_type ?? '-', bab: q.chapter,
+                item_1:q.item_1, item_2:q.item_2, item_3:q.item_3,
+                item_4:q.item_4, item_5:q.item_5, item_6:q.item_6,
+                item_7:q.item_7, item_8:q.item_8, item_9:q.item_9,
+                item_10:q.item_10, item_11:q.item_11, item_12:q.item_12,
+                avgPerhatian, avgRelevansi, avgPercayaDiri, avgKepuasan, avgTotal,
+                tanggal: new Date(q.created_at).toLocaleString('id-ID'),
+            }
+        })
+        downloadCsv(arrayToCsv(qRows, [
+            { key: 'nama', label: 'Nama' }, { key: 'email', label: 'Email' },
+            { key: 'grup', label: 'Grup' }, { key: 'bab', label: 'Bab' },
+            { key: 'item_1', label: 'Item 1 (Perhatian)' }, { key: 'item_2', label: 'Item 2 (Perhatian)' },
+            { key: 'item_3', label: 'Item 3 (Relevansi)' }, { key: 'item_4', label: 'Item 4 (Relevansi)' },
+            { key: 'item_5', label: 'Item 5 (Percaya Diri)' }, { key: 'item_6', label: 'Item 6 (Percaya Diri)' },
+            { key: 'item_7', label: 'Item 7 (Kepuasan)' }, { key: 'item_8', label: 'Item 8 (Kepuasan)' },
+            { key: 'item_9', label: 'Item 9 (Perhatian)' }, { key: 'item_10', label: 'Item 10 (Relevansi)' },
+            { key: 'item_11', label: 'Item 11 (Percaya Diri)' }, { key: 'item_12', label: 'Item 12 (Kepuasan)' },
+            { key: 'avgPerhatian', label: 'Avg Perhatian' }, { key: 'avgRelevansi', label: 'Avg Relevansi' },
+            { key: 'avgPercayaDiri', label: 'Avg Percaya Diri' }, { key: 'avgKepuasan', label: 'Avg Kepuasan' },
+            { key: 'avgTotal', label: 'Avg Total ARCS' }, { key: 'tanggal', label: 'Tanggal' },
+        ]), `kuesioner_arcs_${new Date().toISOString().slice(0, 10)}.csv`)
+    }
+
+    function handleExportLogs() {
+        const profileMap = new Map(profiles.map(p => [p.id, p]))
+        const exportData = logs.map(l => {
+            const profile = profileMap.get(l.user_id)
+            return {
+                studentName: profile?.name ?? '-',
+                groupType: profile?.group_type ?? '-',
+                activityName: l.activity_name,
+                timeSpent: l.time_spent_seconds,
+                attempts: l.attempt_count,
+                score: l.score,
+                completed: l.completed ? 'Ya' : 'Tidak',
+                date: new Date(l.created_at).toLocaleString('id-ID'),
+            }
+        })
+        downloadCsv(arrayToCsv(exportData, [
+            { key: 'studentName', label: 'Nama Siswa' },
+            { key: 'groupType', label: 'Grup' },
+            { key: 'activityName', label: 'Aktivitas' },
+            { key: 'timeSpent', label: 'Waktu (detik)' },
+            { key: 'attempts', label: 'Percobaan' },
+            { key: 'score', label: 'Skor' },
+            { key: 'completed', label: 'Selesai' },
+            { key: 'date', label: 'Tanggal' },
+        ]), `activity_logs_${new Date().toISOString().slice(0, 10)}.csv`)
     }
 
     async function addQuestion(input: QuestionInput): Promise<Question | null> {
@@ -187,6 +298,9 @@ export function useAdminController(id?: string) {
         loadData,
         getAllTestResults,
         getAllQuestionnaires,
+        handleExportStudents,
+        handleExportFull,
+        handleExportLogs,
         detail,
         isDetailLoading,
         questions,
