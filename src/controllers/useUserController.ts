@@ -25,7 +25,7 @@ export function useUserController() {
     const [error, setError] = useState<string | null>(null)
     const { setUserSession } = useAppStore()
 
-    function clearError() {
+    function clearError(): void {
         setError(null)
     }
 

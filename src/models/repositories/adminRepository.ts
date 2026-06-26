@@ -102,7 +102,14 @@ export class AdminRepository {
         return data ?? []
     }
 
-    public async fetchAdminDashboardData() {
+    public async fetchAdminDashboardData(): Promise<{
+        profiles: AdminProfile[]
+        stats: GamificationStats[]
+        logs: AdminActivityLog[]
+        students: StudentRow[]
+        activityProgress: ActivityProgress[]
+        groupComparison: GroupComparison[]
+    }> {
         const [profiles, stats, logs] = await Promise.all([
             this.fetchAllProfiles(),
             this.fetchAllGamificationStats(),

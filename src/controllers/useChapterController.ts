@@ -18,7 +18,14 @@ export function useChapterController() {
         const { data } = await supabase.auth.getSession()
         const uid = data.session?.user?.id
         if (!uid) return
-        await activityRepository.logActivity(uid, activityId.toUpperCase(), timeSpent, 1, score, true)
+        await activityRepository.logActivity({
+            userId: uid,
+            activityName: activityId.toUpperCase(),
+            timeSpentSeconds: timeSpent,
+            attemptCount: 1,
+            score,
+            completed: true,
+        })
         await progressRepository.upsertUserProgress(uid, 'chapter7', 'completed')
         await progressRepository.upsertUserProgress(uid, 'posttest_chapter7', 'unlocked')
     }
@@ -27,7 +34,14 @@ export function useChapterController() {
         const { data } = await supabase.auth.getSession()
         const uid = data.session?.user?.id
         if (!uid) return
-        await activityRepository.logActivity(uid, activityId.toUpperCase(), timeSpent, 1, score, true)
+        await activityRepository.logActivity({
+            userId: uid,
+            activityName: activityId.toUpperCase(),
+            timeSpentSeconds: timeSpent,
+            attemptCount: 1,
+            score,
+            completed: true,
+        })
     }
 
     return { completeChapter2, submitAPActivity, submitRobotActivity }

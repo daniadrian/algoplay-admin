@@ -1,23 +1,17 @@
 import { supabase } from '../../libs/supabaseClient'
+import { ActivityLog } from '../entities/activityLog'
 
 export class ActivityRepository {
-    public async logActivity(
-        userId: string,
-        activityName: string,
-        timeSpentSeconds: number,
-        attemptCount: number,
-        score?: number,
-        completed?: boolean,
-    ) {
+    public async logActivity(log: ActivityLog): Promise<null> {
         const { data, error } = await supabase
             .from('activity_logs')
             .insert({
-                user_id: userId,
-                activity_name: activityName,
-                time_spent_seconds: timeSpentSeconds,
-                attempt_count: attemptCount,
-                ...(score !== undefined && { score }),
-                completed: completed ?? false,
+                user_id: log.userId,
+                activity_name: log.activityName,
+                time_spent_seconds: log.timeSpentSeconds,
+                attempt_count: log.attemptCount,
+                ...(log.score !== undefined && { score: log.score }),
+                completed: log.completed ?? false,
             })
 
         if (error) {

@@ -17,7 +17,7 @@ export function arrayToCsv<T>(
   return [header, ...rows].join('\n')
 }
 
-export function downloadCsv(csvContent: string, filename: string) {
+export function downloadCsv(csvContent: string, filename: string): void {
   const bom = '﻿'
   const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' })
   const url = URL.createObjectURL(blob)

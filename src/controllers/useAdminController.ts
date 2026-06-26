@@ -11,6 +11,8 @@ import type { AdminProfile } from '../types/admin/adminProfile'
 import type { Question } from '../models/entities/question'
 import { emptyQuestionInput, type QuestionInput } from '../types/inputs/questionInput'
 import type { QuestionType, QuestionChapter } from '../types/questionTypes'
+import type { AdminTestResult } from '../types/admin/adminTestResult'
+import type { AdminQuestionnaire } from '../types/admin/adminQuestionnaire'
 
 const ADMIN_EMAIL = 'admin@gmail.com'
 
@@ -50,7 +52,7 @@ export function useAdminController(id?: string) {
 
     useEffect(() => { loadQuestions() }, [])
 
-    async function loadData() {
+    async function loadData(): Promise<void> {
         setIsLoading(true)
         try {
             const data = await adminRepository.fetchAdminDashboardData()
@@ -66,22 +68,22 @@ export function useAdminController(id?: string) {
         }
     }
 
-    async function loadQuestions() {
+    async function loadQuestions(): Promise<void> {
         setIsQuestionsLoading(true)
         const data = await questionRepository.fetchQuestions()
         setQuestions(data)
         setIsQuestionsLoading(false)
     }
 
-    async function getAllTestResults() {
+    async function getAllTestResults(): Promise<AdminTestResult[]> {
         return adminRepository.fetchAllTestResults()
     }
 
-    async function getAllQuestionnaires() {
+    async function getAllQuestionnaires(): Promise<AdminQuestionnaire[]> {
         return adminRepository.fetchAllQuestionnaires()
     }
 
-    function handleExportStudents() {
+    function handleExportStudents(): void {
         const csv = arrayToCsv(students, [
             { key: 'name', label: 'Nama' },
             { key: 'email', label: 'Email' },
@@ -95,7 +97,7 @@ export function useAdminController(id?: string) {
         downloadCsv(csv, `students_${new Date().toISOString().slice(0, 10)}.csv`)
     }
 
-    async function handleExportFull() {
+    async function handleExportFull(): Promise<void> {
         const profileMap = new Map(profiles.map(p => [p.id, p]))
         const [testResults, questionnaires] = await Promise.all([
             getAllTestResults(),
@@ -164,7 +166,7 @@ export function useAdminController(id?: string) {
         ]), `kuesioner_arcs_${new Date().toISOString().slice(0, 10)}.csv`)
     }
 
-    function handleExportLogs() {
+    function handleExportLogs(): void {
         const profileMap = new Map(profiles.map(p => [p.id, p]))
         const exportData = logs.map(l => {
             const profile = profileMap.get(l.user_id)
@@ -215,12 +217,12 @@ export function useAdminController(id?: string) {
         return ok
     }
 
-    function showQuestionSuccess(msg: string) {
+    function showQuestionSuccess(msg: string): void {
         setQuestionSuccessMsg(msg)
         setTimeout(() => setQuestionSuccessMsg(null), 3000)
     }
 
-    function openNewForm(filterType: QuestionType | 'all' = 'all', filterChapter: QuestionChapter | 'all' = 'all') {
+    function openNewForm(filterType: QuestionType | 'all' = 'all', filterChapter: QuestionChapter | 'all' = 'all'): void {
         const defaultType: QuestionType = filterType !== 'all' ? filterType : 'pretest'
         const defaultChapter: QuestionChapter = filterChapter !== 'all' ? filterChapter : 'chapter2'
         const orderIndex = questions.filter(q => q.type === defaultType && q.chapter === defaultChapter).length + 1
@@ -229,7 +231,7 @@ export function useAdminController(id?: string) {
         setQuestionError(null)
     }
 
-    function openEditForm(q: Question) {
+    function openEditForm(q: Question): void {
         setFormData({
             question_text: q.question_text,
             options: q.options,
@@ -242,7 +244,7 @@ export function useAdminController(id?: string) {
         setQuestionError(null)
     }
 
-    function closeForm() {
+    function closeForm(): void {
         setEditingId(null)
         setQuestionError(null)
     }
@@ -255,7 +257,7 @@ export function useAdminController(id?: string) {
         return null
     }
 
-    async function handleSaveQuestion() {
+    async function handleSaveQuestion(): Promise<void> {
         const validationError = validateForm()
         if (validationError) { setQuestionError(validationError); return }
         setSaving(true)
@@ -281,7 +283,7 @@ export function useAdminController(id?: string) {
         setSaving(false)
     }
 
-    async function handleDeleteQuestion(id: string) {
+    async function handleDeleteQuestion(id: string): Promise<void> {
         setDeletingId(id)
         const ok = await removeQuestion(id)
         if (ok) showQuestionSuccess('Soal berhasil dihapus.')

@@ -1,4 +1,4 @@
-export const isWebView = () => {
+export const isWebView = (): boolean => {
     return typeof window !== 'undefined' && (window as any).ReactNativeWebView;
 };
 
@@ -7,7 +7,7 @@ export type BridgeMessage =
     | { type: 'UPDATE_XP'; data: { amount: number } }
     | { type: 'LOG_DEBUG'; data: { message: string } };
 
-export const sendToNative = (message: BridgeMessage) => {
+export const sendToNative = (message: BridgeMessage): void => {
     if (isWebView()) {
         (window as any).ReactNativeWebView.postMessage(JSON.stringify(message));
     } else {

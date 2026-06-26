@@ -4,5 +4,7 @@ export interface ActivityLog {
     activityName: string
     timeSpentSeconds: number
     attemptCount: number
+    score?: number
+    completed?: boolean
     createdAt?: string
 }

@@ -12,7 +12,7 @@ export function useTimerController() {
         return () => clearInterval(interval)
     }, [])
 
-    function getElapsed() {
+    function getElapsed(): number {
         return Math.floor((Date.now() - startRef.current) / 1000)
     }
 

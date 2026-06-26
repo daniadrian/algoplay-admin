@@ -6,7 +6,7 @@ export class GamificationRepository {
         totalXp: number,
         level: number,
         badgesEarned: string[],
-    ) {
+    ): Promise<null> {
         const { data, error } = await supabase
             .from('gamification_stats')
             .upsert({

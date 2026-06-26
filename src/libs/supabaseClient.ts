@@ -12,7 +12,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     }
 })
 
-export async function setAuthTokenFromNative() {
+export async function setAuthTokenFromNative(): Promise<boolean> {
     if (typeof window !== 'undefined') {
         const token = (window as any).__NATIVE_AUTH_TOKEN__
         if (token) {

@@ -32,7 +32,7 @@ export function useTestController(type: QuestionType, chapter: QuestionChapter) 
         setTestState('quiz')
     }, [isLoading, isEmpty])
 
-    async function loadQuestions() {
+    async function loadQuestions(): Promise<void> {
         setIsLoading(true)
         setIsEmpty(false)
         const data = await questionRepository.fetchQuestions({ type, chapter })
@@ -44,7 +44,7 @@ export function useTestController(type: QuestionType, chapter: QuestionChapter) 
         setIsLoading(false)
     }
 
-    function selectAnswer(questionId: string, label: string) {
+    function selectAnswer(questionId: string, label: string): void {
         setAnswers(prev => ({ ...prev, [questionId]: label }))
     }
 
@@ -87,7 +87,7 @@ export function useTestController(type: QuestionType, chapter: QuestionChapter) 
         setTestState('result')
     }
 
-    function resetQuiz() {
+    function resetQuiz(): void {
         setAnswers({})
         setCurrentIndex(0)
         setScore(0)

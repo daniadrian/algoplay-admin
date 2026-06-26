@@ -18,7 +18,7 @@ export function useProfileController() {
 
     useEffect(() => { loadProfileData() }, [])
 
-    async function loadProfileData() {
+    async function loadProfileData(): Promise<void> {
         setIsLoading(true)
         const { data } = await supabase.auth.getSession()
         const uid = data.session?.user?.id
@@ -35,7 +35,7 @@ export function useProfileController() {
         setIsLoading(false)
     }
 
-    function getTestResult(chapter: string, type: string) {
+    function getTestResult(chapter: string, type: string): TestResult | null {
         return testResults.find(r => r.chapter === chapter && r.type === type) ?? null
     }
 

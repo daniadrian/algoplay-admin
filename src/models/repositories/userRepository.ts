@@ -1,13 +1,15 @@
 import { supabase } from '../../libs/supabaseClient'
+import type { User } from '@supabase/supabase-js'
+import type { Profile } from '../entities/profile'
 
 export class UserRepository {
-    public async signInWithEmail(email: string, password: string) {
+    public async signInWithEmail(email: string, password: string): Promise<{ user: User | null; error: string | null }> {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) return { user: null, error: error.message }
         return { user: data.user, error: null }
     }
 
-    public async signInWithGoogle() {
+    public async signInWithGoogle(): Promise<{ url: string | null; error: string | null }> {
         const { data, error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {
@@ -18,13 +20,13 @@ export class UserRepository {
         return { url: data.url, error: null }
     }
 
-    public async signUpWithEmail(email: string, password: string) {
+    public async signUpWithEmail(email: string, password: string): Promise<{ user: User | null; error: string | null }> {
         const { data, error } = await supabase.auth.signUp({ email, password })
         if (error) return { user: null, error: error.message }
         return { user: data.user, error: null }
     }
 
-    public async signOut() {
+    public async signOut(): Promise<void> {
         await supabase.auth.signOut()
     }
 
@@ -34,7 +36,7 @@ export class UserRepository {
         email: string,
         groupType: 'A' | 'B',
         className?: string,
-    ) {
+    ): Promise<boolean> {
         const { data: upsertData, error } = await supabase.from('profiles').upsert({
             id: userId,
             name,
@@ -56,7 +58,7 @@ export class UserRepository {
     public async updateProfile(
         userId: string,
         updates: { name?: string; class_name?: string; group_type?: 'A' | 'B' },
-    ) {
+    ): Promise<boolean> {
         const { error } = await supabase
             .from('profiles')
             .update(updates)
@@ -68,7 +70,7 @@ export class UserRepository {
         return true
     }
 
-    public async getProfile(userId: string) {
+    public async getProfile(userId: string): Promise<Profile | null> {
         const { data, error } = await supabase
             .from('profiles')
             .select('*')

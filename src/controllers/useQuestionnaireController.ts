@@ -14,7 +14,7 @@ export function useQuestionnaireController() {
     const [submitted, setSubmitted] = useState(false)
     const [currentIndex, setCurrentIndex] = useState(0)
 
-    function selectAnswer(questionId: number, value: number, totalQuestions: number) {
+    function selectAnswer(questionId: number, value: number, totalQuestions: number): void {
         setAnswers(prev => ({ ...prev, [questionId]: value }))
         if (currentIndex < totalQuestions - 1) {
             setTimeout(() => setCurrentIndex(i => i + 1), 300)

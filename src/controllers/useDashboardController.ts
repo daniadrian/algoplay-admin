@@ -20,7 +20,7 @@ export function useDashboardController() {
         loadDashboardData()
     }, [])
 
-    async function loadDashboardData() {
+    async function loadDashboardData(): Promise<void> {
         setIsLoading(true)
         const { data } = await supabase.auth.getSession()
         const uid = data.session?.user?.id
@@ -45,7 +45,7 @@ export function useDashboardController() {
         return getProgressStatus(chapterId) === 'locked'
     }
 
-    function getTestResult(chapter: QuestionChapter, type: 'pretest' | 'posttest') {
+    function getTestResult(chapter: QuestionChapter, type: 'pretest' | 'posttest'): TestResult | null {
         return testResults.find(r => r.chapter === chapter && r.type === type) ?? null
     }
 

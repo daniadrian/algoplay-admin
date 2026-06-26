@@ -30,41 +30,41 @@ export function useTimeTrackerController({ activityName, autoStart = true }: Use
             if (hasStartedRef.current && activityStartTime) {
                 const elapsed = stopActivity()
                 if (userSession && elapsed > 0) {
-                    activityRepository.logActivity(
-                        userSession.id,
+                    activityRepository.logActivity({
+                        userId: userSession.id,
                         activityName,
-                        elapsed,
-                        attemptCountRef.current
-                    )
+                        timeSpentSeconds: elapsed,
+                        attemptCount: attemptCountRef.current,
+                    })
                 }
                 hasStartedRef.current = false
             }
         }
     }, [activityName, autoStart, startActivity, stopActivity, userSession, activityStartTime])
 
-    const finishActivity = useCallback(async (score?: number, completed?: boolean) => {
+    const finishActivity = useCallback(async (score?: number, completed?: boolean): Promise<number> => {
         const elapsed = stopActivity()
 
         if (userSession && elapsed > 0) {
-            await activityRepository.logActivity(
-                userSession.id,
+            await activityRepository.logActivity({
+                userId: userSession.id,
                 activityName,
-                elapsed,
-                attemptCountRef.current,
+                timeSpentSeconds: elapsed,
+                attemptCount: attemptCountRef.current,
                 score,
                 completed,
-            )
+            })
         }
 
         hasStartedRef.current = false
         return elapsed
     }, [activityName, stopActivity, userSession])
 
-    const incrementAttempt = useCallback(() => {
+    const incrementAttempt = useCallback((): void => {
         attemptCountRef.current += 1
     }, [])
 
-    const resetAndRestart = useCallback(() => {
+    const resetAndRestart = useCallback((): void => {
         stopActivity()
         attemptCountRef.current = 1
         startActivity()

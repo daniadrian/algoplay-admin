@@ -38,7 +38,7 @@ export function useAuthController() {
         return () => subscription.unsubscribe()
     }, [])
 
-    async function loadUserProfile(s: Session) {
+    async function loadUserProfile(s: Session): Promise<void> {
         setIsLoading(true)
         try {
             const profile = await userRepository.getProfile(s.user.id)

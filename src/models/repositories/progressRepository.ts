@@ -1,7 +1,8 @@
 import { supabase } from '../../libs/supabaseClient'
+import type { UserProgress } from '../entities/userProgress'
 
 export class ProgressRepository {
-    public async getUserProgress(userId: string) {
+    public async getUserProgress(userId: string): Promise<UserProgress[]> {
         const { data, error } = await supabase
             .from('user_progress')
             .select('*')
@@ -19,7 +20,7 @@ export class ProgressRepository {
         chapterId: string,
         status: 'locked' | 'unlocked' | 'completed',
         timeSpentSeconds?: number,
-    ) {
+    ): Promise<UserProgress | null> {
         const payload: Record<string, unknown> = {
             user_id: userId,
             chapter_id: chapterId,
@@ -42,7 +43,7 @@ export class ProgressRepository {
         return data
     }
 
-    public async initializeUserProgress(userId: string) {
+    public async initializeUserProgress(userId: string): Promise<boolean> {
         const chapters = [
             { chapter_id: 'pretest_chapter2', status: 'unlocked' },
             { chapter_id: 'chapter2', status: 'locked' },

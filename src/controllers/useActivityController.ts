@@ -7,7 +7,7 @@ export function useActivityController() {
     const [completedActivities, setCompletedActivities] = useState<Set<string>>(new Set())
     const [isLoading, setIsLoading] = useState(false)
 
-    const fetchCompletedActivities = useCallback(async () => {
+    const fetchCompletedActivities = useCallback(async (): Promise<void> => {
         setIsLoading(true)
         const { data } = await supabase.auth.getSession()
         if (data.session?.user?.id) {
