@@ -1,0 +1,66 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class chapter7ListScreen <<View>> {
+}
+
+class chapter2Screen <<View>> {
+}
+
+class chapter7Screen <<View>> {
+}
+
+class apActivityScreen <<View>> {
+}
+
+class robotManualScreen <<View>> {
+}
+
+interface ActivityRepository <<interface>> {
+}
+
+interface ProgressRepository <<interface>> {
+}
+
+class useActivityController <<Hooks>> {
+  - completedActivities: Set<string>
+  - isLoading: boolean
+  --
+  + (return) completedActivities: Set<string>
+  + (return) isLoading: boolean
+  + (return) fetchCompletedActivities(): \nPromise<void>
+}
+
+class useChapterController <<Hooks>> {
+  --
+  + (return) completeChapter2(timeSpent: \nnumber): Promise<void>
+  + (return) submitAPActivity(activityId: string, \ntimeSpent: number, score: number): Promise<void>
+  + (return) submitRobotActivity(activityId: string, \ntimeSpent: number, score: number): Promise<void>
+}
+
+class useTimeTrackerController <<Hooks>> {
+  - attemptCountRef: number
+  - hasStartedRef: boolean
+  --
+  + (return) finishActivity(score?: \nnumber, completed?: boolean): \nPromise<number>
+  + (return) incrementAttempt(): void
+  + (return) resetAndRestart(): void
+  + (return) getElapsedTime(): number
+  + (return) attemptCount: number
+  + (return) isTracking: boolean
+}
+
+chapter7ListScreen ..> useActivityController
+chapter2Screen .-down-.> useTimeTrackerController
+chapter2Screen .-down-.> useChapterController
+chapter7Screen ..> useTimeTrackerController
+apActivityScreen ..> useTimeTrackerController
+apActivityScreen ..> useChapterController
+robotManualScreen .-left-.> useTimeTrackerController
+robotManualScreen .-right-.> useChapterController
+
+useActivityController ..> ActivityRepository
+useChapterController ..> ActivityRepository
+useChapterController ..> ProgressRepository
+useTimeTrackerController ..> ActivityRepository
+@enduml

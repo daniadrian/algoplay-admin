@@ -1,0 +1,53 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class loginScreen <<View>> {
+}
+
+class registerScreen <<View>> {
+}
+
+class profileSetupScreen <<View>> {
+}
+
+interface UserRepository <<interface>> {
+}
+
+interface ProgressRepository <<interface>> {
+}
+
+class useAuthController <<Hooks>> {
+  - session: Session | null
+  - isLoading: boolean
+  - needsProfileSetup: boolean
+  - loadUserProfile(s: Session): Promise<void>
+  --
+  + (return) session: Session | null
+  + (return) isLoading: boolean
+  + (return) needsProfileSetup: boolean
+}
+
+class useUserController <<Hooks>> {
+  - isLoading: boolean
+  - error: string | null
+  --
+  + (return) isLoading: boolean
+  + (return) error: string | null
+  + (return) clearError(): void
+  + (return) loginWithEmail(email: \nstring, password: string): \nPromise<boolean>
+  + (return) loginWithGoogle(): \nPromise<boolean>
+  + (return) registerWithEmail(\ninput: RegisterInput): Promise<boolean>
+  + (return) registerWithGoogle(): \nPromise<boolean>
+  + (return) checkExistingProfile(): \nPromise<boolean>
+  + (return) setupProfile(input: \nSetupProfileInput): Promise<boolean>
+  + (return) signOut(): Promise<void>
+}
+
+loginScreen ..> useUserController
+registerScreen ..> useUserController
+profileSetupScreen ..> useUserController
+
+useAuthController ..> UserRepository
+useUserController ..> UserRepository
+useUserController ..> ProgressRepository
+@enduml

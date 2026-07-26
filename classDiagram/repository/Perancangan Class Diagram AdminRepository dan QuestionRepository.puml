@@ -1,0 +1,75 @@
+@startuml
+skinparam classAttributeIconSize 0
+' =============================================
+' EXTERNAL STUB (defined in File 1)
+' =============================================
+
+interface GamificationStats{
+    + user_id : String
+    + total_xp: number
+    + level: number
+    + badges_earned: string[]
+    + achievements: Record<string, unknown>
+    + streak_days: number
+    + last_activity_date: string | null
+    + updated_at: string
+}
+
+' =============================================
+' TYPES & ENTITIES
+' =============================================
+
+interface QuestionOption {
+    + label : 'A' | 'B' | 'C' | 'D'
+    + text : String
+}
+
+interface Question {
+    + id : String
+    + question_text : String
+    + options : QuestionOption[]
+    + correct_answer : 'A' | 'B' | 'C' | 'D'
+    + type : 'pretest' | 'posttest'
+    + chapter : 'chapter2' | 'chapter7'
+    + order_index : Number
+    + created_at : String
+    + updated_at : String
+}
+
+' =============================================
+' REPOSITORIES
+' =============================================
+
+class QuestionRepository{
+    + fetchQuestions(filters? : { \ntype? : 'pretest' | 'posttest', \nchapter? : 'chapter2' | 'chapter7' }) : \nPromise<Question[]>
+    + createQuestion(\ninput : QuestionInput) : \nPromise<Question | null>
+    + updateQuestion(id : String, \ninput : Partial<QuestionInput>) : \nPromise<Question | null>
+    + deleteQuestion(id : String) : \nPromise<Boolean>
+    + reorderQuestions(updates : { \nid : String, order_index : Number }[]) : \nPromise<Boolean>
+}
+
+class AdminRepository {
+    - ADMIN_EMAIL : String
+    + isAdmin() : Promise<Boolean>
+    + fetchStudentDetail(userId : String) : Promise<StudentDetail | null>
+    + fetchAllTestResults() : Promise<AdminTestResult[]>
+    + fetchAllQuestionnaires() : Promise<AdminQuestionnaire[]>
+    + fetchAllProfiles() : Promise<AdminProfile[]>
+    + fetchAllGamificationStats() : Promise<GamificationStats[]>
+    + fetchAllActivityLogs() : Promise<AdminActivityLog[]>
+    + fetchAdminDashboardData() : Promise<{ profiles : AdminProfile[], \nstats : GamificationStats[], logs : AdminActivityLog[], \nstudents : StudentRow[], activityProgress : ActivityProgress[], \ngroupComparison : GroupComparison[] }>
+    - buildActivityProgress(profiles : AdminProfile[], \nlogs : AdminActivityLog[]) : ActivityProgress[]
+    - buildGroupComparison(profiles : AdminProfile[], \nstats : GamificationStats[], logs : AdminActivityLog[]) : GroupComparison[]
+}
+
+' =============================================
+' RELATIONS
+' =============================================
+
+' Composition: Question owns its options
+Question "1" *-- "0..*" QuestionOption
+
+' Repository dependencies
+QuestionRepository ..> Question : manages
+AdminRepository ..> GamificationStats : reads
+@enduml

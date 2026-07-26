@@ -1,0 +1,98 @@
+@startuml
+' =============================================
+' EXTERNAL STUB (defined in File 1)
+' =============================================
+
+' =============================================
+' ENTITIES
+' =============================================
+skinparam classAttributeIconSize 0
+interface ActivityLog {
+    + id? : String
+    + userId : String
+    + activityName : String
+    + timeSpentSeconds : Number
+    + attemptCount : Number
+    + score?: Number
+    + compeleted?: Boolean
+    + createdAt? : String
+}
+
+interface UserProgress {
+    + id? : String
+    + user_id : String
+    + chapter_id : String
+    + status : 'locked' | 'unlocked' | 'completed'
+    + time_spent_seconds : Number
+    + created_at? : String
+    + updated_at? : String
+}
+
+interface TestResult{
+    + id : String
+    + user_id : String
+    + chapter : 'chapter2' | 'chapter7'
+    + type : 'pretest' | 'posttest'
+    + score : Number
+    + total : Number
+    + answers : Map<String, String>
+    + time_spent_seconds? : Number | null
+    + completed_at : String
+}
+
+interface Questionnaire{
+    + id? : String
+    + user_id : String
+    + chapter : 'chapter2' | 'chapter7'
+    + item_1 : Number
+    + item_2 : Number
+    + item_3 : Number
+    + item_4 : Number
+    + item_5 : Number
+    + item_6 : Number
+    + item_7 : Number
+    + item_8 : Number
+    + item_9 : Number
+    + item_10 : Number
+    + item_11 : Number
+    + item_12 : Number
+    + created_at? : String
+}
+
+' =============================================
+' REPOSITORIES
+' =============================================
+
+class ActivityRepository{
+    + logActivity(userId : String, \nactivityName : String, \ntimeSpentSeconds : Number, \nattemptCount : Number, \nscore? : Number, \ncompleted? : Boolean) : \nPromise<null>
+    + getCompletedActivities(\nuserId : String) : \nPromise<Set<String>>
+}
+
+class ProgressRepository{
+    + getUserProgress(\nuserId : String) : \nPromise<UserProgress[]>
+    + upsertUserProgress(\nuserId : String, chapterId : String, \nstatus : 'locked' | 'unlocked' | 'completed', \ntimeSpentSeconds? : Number) : \nPromise<UserProgress | null>
+    + initializeUserProgress(userId : String) : \nPromise<Boolean>
+}
+
+class TestRepository{
+    + saveTestResult(\ninput : SaveTestInput) : \nPromise<TestResult | null>
+    + fetchMyTestResults(\nuserId : String) : \nPromise<TestResult[]>
+    + fetchLastTestResult(\nuserId : String, \nchapter : 'chapter2' | 'chapter7', \ntype : 'pretest' | 'posttest') : \nPromise<TestResult | null>
+    + fetchAllTestResults() : \nPromise<TestResult[]>
+}
+
+class QuestionnaireRepository{
+    + saveQuestionnaire(\nuserId : String, chapter : \n'chapter2' | 'chapter7', \nitems : Map<String, Number>) : \nPromise<Questionnaire | null>
+    + getQuestionnaires(userId : String) : \nPromise<Questionnaire[]>
+}
+
+' =============================================
+' RELATIONS
+' =============================================
+
+' Repository dependencies
+ActivityRepository ..> ActivityLog : manages
+ProgressRepository ..> UserProgress : manages
+TestRepository ..> TestResult : manages
+QuestionnaireRepository ..> Questionnaire : manages
+@enduml

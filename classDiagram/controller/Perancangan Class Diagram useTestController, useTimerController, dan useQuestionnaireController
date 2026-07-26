@@ -1,0 +1,87 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class testScreen <<View>> {
+}
+
+class questionnaireScreen <<View>> {
+}
+
+interface QuestionRepository <<interface>> {
+}
+
+interface TestRepository <<interface>> {
+}
+
+interface ProgressRepository <<interface>> {
+}
+
+interface QuestionnaireRepository <<interface>> {
+}
+
+class useTestController <<Hooks>> {
+  - questions: Question[]
+  - isLoading: boolean
+  - isEmpty: boolean
+  - isSubmitting: boolean
+  - testState: TestState
+  - currentIndex: number
+  - answers: Record<string, string>
+  - score: number
+  - timeSpent: number
+  - loadQuestions(): Promise<void>
+  --
+  + (return) questions: Question[]
+  + (return) isLoading: boolean
+  + (return) isEmpty: boolean
+  + (return) isSubmitting: boolean
+  + (return) testState: TestState
+  + (return) currentIndex: number
+  + (return) setCurrentIndex: \nDispatch<SetStateAction<number>>
+  + (return) answers: Record<string, string>
+  + (return) score: number
+  + (return) timeSpent: number
+  + (return) selectAnswer(questionId: string, \nlabel: string): void
+  + (return) handleSubmit(timeSpentSeconds: number): \nPromise<void>
+  + (return) resetQuiz(): void
+}
+
+class useTimerController <<Hooks>> {
+  - startRef: number
+  - elapsed: number
+  - mins: number
+  - secs: number
+  - formatted: string
+  --
+  + (return) elapsed: number
+  + (return) formatted: string
+  + (return) getElapsed(): number
+}
+
+class useQuestionnaireController <<Hooks>> {
+  - isSubmitting: boolean
+  - error: string | null
+  - answers: Record<number, number>
+  - submitted: boolean
+  - currentIndex: number
+  --
+  + (return) isSubmitting: boolean
+  + (return) error: string | null
+  + (return) answers: Record<number, number>
+  + (return) submitted: boolean
+  + (return) currentIndex: number
+  + (return) setCurrentIndex: \nDispatch<SetStateAction<number>>
+  + (return) selectAnswer(questionId: number, \nvalue: number, totalQuestions: number): void
+  + (return) handleSubmit(chapter: \nQuestionnaireChapter, totalQuestions: number): \nPromise<void>
+}
+
+testScreen ..> useTestController
+testScreen ..> useTimerController
+questionnaireScreen ..> useQuestionnaireController
+
+useTestController ..> QuestionRepository
+useTestController ..> TestRepository
+useTestController ..> ProgressRepository
+useQuestionnaireController ..> QuestionnaireRepository
+useQuestionnaireController ..> ProgressRepository
+@enduml

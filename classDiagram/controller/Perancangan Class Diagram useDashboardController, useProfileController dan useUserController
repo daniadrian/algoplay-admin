@@ -1,0 +1,68 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class dashboardScreen <<View>> {
+}
+
+class profileDashboardScreen <<View>> {
+}
+
+interface ActivityRepository <<interface>> {
+}
+
+interface ProgressRepository <<interface>> {
+}
+
+interface TestRepository <<interface>> {
+}
+
+interface QuestionnaireRepository <<interface>> {
+}
+
+class useUserController <<Hooks>> {
+}
+
+class useDashboardController <<Hooks>> {
+  - completedCount: number
+  - testResults: TestResult[]
+  - progress: UserProgress[]
+  - isLoading: boolean
+  - loadDashboardData(): Promise<void>
+  --
+  + (return) completedCount: number
+  + (return) testResults: TestResult[]
+  + (return) progress: UserProgress[]
+  + (return) isLoading: boolean
+  + (return) getProgressStatus(chapterId: string): string
+  + (return) isLocked(chapterId: string): boolean
+  + (return) getTestResult(chapter: QuestionChapter, \ntype: pretest | posttest): TestResult | null
+}
+
+class useProfileController <<Hooks>> {
+  - testResults: TestResult[]
+  - progress: UserProgress[]
+  - questionnaires: Questionnaire[]
+  - isLoading: boolean
+  - loadProfileData(): Promise<void>
+  --
+  + (return) testResults: TestResult[]
+  + (return) progress: UserProgress[]
+  + (return) questionnaires: Questionnaire[]
+  + (return) isLoading: boolean
+  + (return) getTestResult(chapter: string, \ntype: string): TestResult | null
+  + (return) getProgressStatus(chapterId: string): string
+  + (return) getProgressTime(chapterId: string): number
+}
+
+dashboardScreen ..> useDashboardController
+dashboardScreen ..> useUserController
+profileDashboardScreen ..> useProfileController
+
+useDashboardController ..> ActivityRepository
+useDashboardController ..> ProgressRepository
+useDashboardController ..> TestRepository
+
+useProfileController ..> ProgressRepository
+useProfileController ..> QuestionnaireRepository
+useProfileController .-down-.> TestRepository
+@enduml

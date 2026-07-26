@@ -1,0 +1,56 @@
+@startuml
+' =============================================
+' ENTITIES
+' =============================================
+
+skinparam classAttributeIconSize 0
+interface Profile {
+    + id : String
+    + name : String
+    + email : String
+    + class_name : String | null
+    + group_type : 'A' | 'B'
+    + created_at : String?
+    + updated_at : String?
+}
+
+interface GamificationStats{
+    + user_id : String
+    + total_xp : Number
+    + level : Number
+    + badges_earned : String[]
+    + achievements : Map<String, Object>
+    + streak_days : Number
+    + last_activity_date : String | null
+    + updated_at : String
+}
+
+' =============================================
+' REPOSITORIES
+' =============================================
+
+class UserRepository{
+    + signInWithEmail(email : String, \npassword : String) : Promise<{ user : \nUser | null, error : String | null }>
+    + signInWithGoogle() : Promise<{ \nurl : String | null, error : String | null }>
+    + signUpWithEmail(email : String, \npassword : String) : Promise<{ \nuser : User | null, error : String | null }>
+    + signOut() : Promise<void>
+    + createProfile(userId : String, \nname : String, email : String, \ngroupType : 'A' | 'B', className? : String) : \nPromise<Boolean>
+    + updateProfile(userId : String, updates : \n{ name? : String, class_name? : String, \ngroup_type? : 'A' | 'B' }) : Promise<Boolean>
+    + getProfile(userId : String) : Promise<Profile | null>
+}
+
+class GamificationRepository{
+    + updateGamificationStats(userId : \nString, totalXp : Number, level : Number, \nbadgesEarned : String[]) : Promise<null>
+}
+
+' =============================================
+' RELATIONS
+' =============================================
+
+' Entity relations
+Profile "1" -- "1" GamificationStats
+
+' Repository dependencies
+UserRepository ..> Profile : manages
+GamificationRepository ..> GamificationStats : manages
+@enduml
